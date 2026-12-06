@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
+import { landingContent } from '@/content/landing';
 import './globals.css';
 
 // Vendored so a build never reaches Google Fonts. See src/fonts/README.md.
@@ -15,14 +16,23 @@ const ibmPlexSansArabic = localFont({
   variable: '--font-ibm-plex-sans-arabic',
 });
 
+const arabic = landingContent.ar;
+
 export const metadata: Metadata = {
-  title: 'Music & Education Center',
-  description: 'Music lessons and academic support under one roof, from kindergarten to Grade 12.',
+  title: arabic.meta.title,
+  description: arabic.meta.description,
+  openGraph: {
+    type: 'website',
+    locale: 'ar_LB',
+    title: arabic.meta.title,
+    description: arabic.meta.description,
+    siteName: arabic.header.brand,
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" dir="ltr" className={ibmPlexSansArabic.variable}>
+    <html lang="ar" dir="rtl" className={ibmPlexSansArabic.variable}>
       <body>{children}</body>
     </html>
   );

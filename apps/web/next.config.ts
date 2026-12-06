@@ -22,6 +22,9 @@ const contentSecurityPolicy = [
   isProduction
     ? "script-src 'self' 'unsafe-inline'"
     : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // The landing page's click-to-load map is the only permitted frame. The
+  // page never frames this site, so X-Frame-Options and frame-ancestors stay.
+  'frame-src https://www.google.com https://maps.google.com',
   "connect-src 'self'",
   ...(isProduction ? ['upgrade-insecure-requests'] : []),
 ].join('; ');

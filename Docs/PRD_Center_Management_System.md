@@ -7,9 +7,9 @@ This document defines the product: who it is for, what it must do, and how we wi
 | Field | Details |
 | --- | --- |
 | Client | Abdullah Maatouk |
-| Project dates | 9 Nov 2026 to 20 Nov 2026 (10 working days), buffer to 25 Nov 2026. Environment setup 4-8 Nov 2026. |
-| Document status | `Draft v3, pending sign-off` |
-| Version / date | 3.0 / 4 Nov 2026 |
+| Project dates | Day 1: 6 Dec 2026 (landing page). Feature work 7 Dec to 18 Dec 2026 (10 working days), buffer to 23 Dec 2026. Environment setup completed 4-8 Nov 2026. |
+| Document status | `Draft v4, pending sign-off` |
+| Version / date | 4.0 / 6 Dec 2026 |
 | Product Manager | Mirna Derbieh |
 | Technical Manager / Team Lead | Majd Maatouk |
 | Designers / Engineers | Majd Maatouk, Mirna Derbieh |
@@ -17,7 +17,10 @@ This document defines the product: who it is for, what it must do, and how we wi
 | Client stakeholder | Abdullah Maatouk (center owner and admin, sole user, final approver) |
 | Budget | In-house |
 
-*The center name, logo and colours are placeholders and will be supplied by the client later. They are stored in Settings, not hard-coded.*
+*The center name is **تجاوز** (Tajawaz). The logo and final brand colours are
+still placeholders and will be supplied by the client later. They are stored in
+Settings, not hard-coded in the admin application; the public landing page uses
+a text wordmark until the logo exists.*
 
 ---
 
@@ -77,6 +80,34 @@ How the center works:
 | **Backup** | One-click Excel export of all data, a 7-day reminder, and automatic database backups. |
 | **Settings** | Center name, logo, colours, open days and hours, defaults. |
 | **Language** | Arabic (RTL) and English, switchable at any time. |
+| **Public landing page** | Arabic-first informational page at `/`: offer, programs, FAQ, hours, location, map, and client login. No prices, signup, or online enrollment. |
+
+### 5.1 Public landing page (v1)
+
+The center needs a public page before the management system is in daily use.
+It is an informational, center-branded page for parents, not a second product.
+
+- **Route:** `/`, Arabic first, with a full English client-side toggle.
+- **Audience:** parents of children and teenagers, KG1 to Grade 12, in Chiyeh.
+- **Purpose:** explain the music + academic offer, the free first consultation,
+  the hours and location, and how to enroll by visit or call.
+- **Primary CTA:** `تسجيل الدخول`, linking to the client portal or a `/login`
+  stub. **Secondary CTA:** `استكشف البرامج`.
+- **Required sections:** header, hero, value strip, programs, why, how it works,
+  about, FAQ, location/contact with a click-to-load Google Map, final CTA, and
+  footer.
+- **Must not:** publish prices, guarantees, rankings, testimonials, metrics,
+  teacher credentials, student data, a public signup form, or a developer
+  credit. No AI-generated images.
+- **Contact:** the phone and address are clearly tracked placeholders until the
+  client supplies the real details.
+- **Privacy:** no analytics, cookies, or third-party requests before the map is
+  opened.
+- **Accessibility:** WCAG 2.1 AA, keyboard complete, reduced motion respected.
+
+Landing-page product, UX, visual, copy, and prompt details live in
+[`Landing_Page/`](Landing_Page/README.md). The landing page does not change the
+admin scope or the data model.
 
 ## 6. Pricing rules
 
@@ -217,7 +248,13 @@ The calculated price is saved on the enrollment. Later changes to subject prices
 
 ## 11. Out of scope (v1)
 
-Public website, accounts for teachers/parents/students, online payments, messages to parents, per-session billing, installment schedules, rooms and room double-booking, attendance and make-up tracking, recurring expenses, automatic teacher pay calculation, video lessons, and extra user roles. The stretch goals list the candidates for later versions.
+Public website features beyond the informational landing page: accounts for
+teachers/parents/students, online enrollment, online payments, messages to
+parents, per-session billing, installment schedules, rooms and room
+double-booking, attendance and make-up tracking, recurring expenses, automatic
+teacher pay calculation, video lessons, and extra user roles. The landing page
+itself is in scope; it is informational only. The stretch goals list the
+candidates for later versions.
 
 ## 12. Assumptions
 
@@ -232,14 +269,16 @@ Public website, accounts for teachers/parents/students, online payments, message
 9. Charges are created by an explicit button, reviewed, then confirmed.
 10. Session limits and teacher overlaps warn but allow override.
 11. Teachers do not log in. Teacher pay is entered manually as an expense.
-12. The center name, logo and colours are supplied later.
+12. The center name is تجاوز. The logo and final colours are supplied later.
 13. The system runs on managed free-tier infrastructure (Neon, Vercel, R2, Resend). Free tiers can pause or cap usage; backups are the safety net.
+14. The landing page publishes no prices and collects no personal data. Its phone, address, map pin, photos, and login target are placeholders until the client supplies them.
 
 ## 13. Risks
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| Ten-day schedule with a heavier stack (Next.js + NestJS + in-house auth) | Delay or reduced polish | Environment work done before kickoff; build in priority order; flag slips on 13 Nov; use the buffer and the defined cut list. |
+| Ten-day schedule with a heavier stack (Next.js + NestJS + in-house auth) | Delay or reduced polish | Environment work done before kickoff; build in priority order; flag slips on 11 Dec; use the buffer and the defined cut list. |
+| Landing page uses placeholder contact details or unverified claims | Mistrust, wrong calls, compliance risk | Keep dummy values tracked in the landing-page README and copy guide; replace before launch; no invented proof; review the no-hype checklist. |
 | Free-tier database limits or pausing | Downtime or storage cap | Automated backups; weekly Excel export; usage monitoring; paid upgrade if needed. |
 | Price or session rules change mid-build | Rework | Rules live in Subject and GradeLevel data; price saved per enrollment. |
 | Arabic/RTL complexity | UI bugs | i18n and RTL from day one; test each screen in Arabic as it is built. |
@@ -256,7 +295,7 @@ Public website, accounts for teachers/parents/students, online payments, message
 - **Supported browsers:** latest Chrome, Safari, Edge, Firefox; mobile Safari and Chrome.
 - **Testing approach:** a manual test script per module; unit tests for price, discount, balance, refund cap and session counting; a full Arabic/RTL walkthrough; a mobile walkthrough on a real phone.
 - **Data safety test:** export to Excel, verify contents, restore from a database backup, and check figures against a manual calculation.
-- **Review points:** client review with Abdullah Maatouk at the end of week 1 (13 Nov), and final acceptance at the end of the buffer (25 Nov).
+- **Review points:** client review with Abdullah Maatouk at the end of week 1 (11 Dec), and final acceptance at the end of the buffer (23 Dec).
 
 ## 15. Key performance indicators
 
@@ -273,7 +312,7 @@ Public website, accounts for teachers/parents/students, online payments, message
 - Recurring monthly expenses (rent entered once).
 - Automatic teacher pay calculation.
 - Additional user roles (for example an assistant without revenue access).
-- Public landing page and online enrollment form.
+- Online enrollment form and parent portal.
 - Events, workshops and summer camps.
 - Optional reminders to parents (WhatsApp, SMS or email).
 - "Apply new price" action for existing enrollments.
@@ -282,10 +321,13 @@ Public website, accounts for teachers/parents/students, online payments, message
 
 | Question | Owner | Needed by |
 | --- | --- | --- |
-| Final center name, logo and colours | Client | Before launch; placeholders until then |
+| Final logo and brand colours | Client | Before launch; text wordmark and placeholder teal until then |
+| Real phone, address detail, and map pin | Client | Before launch; dummy values until then |
+| Real center photos (no student faces) | Client | Before launch; CC0 images until then |
+| Real client portal URL for the login CTA | Client / Team | Before launch; `/login` stub until then |
 | Default lesson length per subject and default open hours (data, not code) | Client / Team | Seed and Settings before the client review |
-| Vercel Hobby deployment of NestJS confirmed, or fallback host chosen | Ali | Day 1 (spike) |
-| Arabic PDF library and font verified | Mirna | Day 1 |
+| Vercel Hobby deployment of NestJS confirmed, or fallback host chosen | Ali | 7 Dec (spike) |
+| Arabic PDF library and font verified | Mirna | 8 Dec |
 | Backup encryption tool and key storage | Ali | Before the backup job is enabled |
 
 ## 18. Sign-off

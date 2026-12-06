@@ -28,6 +28,9 @@
   --color-brand-soft: #ccfbf1;
   --color-brand-ink: #134e4a;
 
+  --color-sand: #f6f0e5;
+  --color-sand-strong: #e7d9c3;
+
   --color-danger: #b91c1c;
   --color-danger-soft: #fee2e2;
   --color-success: #15803d;
@@ -69,7 +72,7 @@
     background: radial-gradient(circle at top left, #ecfeff, var(--color-canvas) 45%);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    line-height: 1.5;
+    line-height: 1.6;
   }
 
   h1 {

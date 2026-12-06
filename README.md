@@ -1,20 +1,34 @@
-# Music & Education Center Management System
+# Tajawaz (تجاوز) — Music & Education Center Management System
 
-A private, single-admin web application for running a music and education center from one place: students, teachers, subjects and prices, enrollments, a lesson calendar, monthly charges, payments and refunds, balances, expenses, an exchange rate, a profit dashboard, PDF receipts, and Excel backups. Arabic (RTL) and English, laptop first with a usable phone experience.
+A private, single-admin web application for running **تجاوز / Tajawaz**, a music
+and education center, from one place: students, teachers, subjects and prices,
+enrollments, a lesson calendar, monthly charges, payments and refunds, balances,
+expenses, an exchange rate, a profit dashboard, PDF receipts, and Excel backups.
+Arabic (RTL) and English, laptop first with a usable phone experience.
 
-The center is launching with no historical records, so this system is the single source of truth from day one.
+It also serves the center's public, Arabic-first landing page at `/`: an
+informational page with a full English toggle, a click-to-load map, and a client
+login CTA. The landing page publishes no prices, signup, or student data.
+
+The center is launching with no historical records, so this system is the single
+source of truth from day one.
 
 ## Status
 
-Environment scaffold is in place (4-8 Nov 2026): pnpm workspace, Next.js web app, NestJS API, PostgreSQL 17, a hardened Prisma v6 schema with the SQL constraints Prisma cannot express, idempotent seed, health check, integration tests for every database invariant, and CI with drift and dependency checks.
+The foundation is in place: pnpm workspace, Next.js web app, NestJS API,
+PostgreSQL 17, a hardened Prisma v6 schema with the SQL constraints Prisma cannot
+express, idempotent seed, health check, integration tests for every database
+invariant, and CI with drift and dependency checks. The UI kit, vendored IBM Plex
+Sans Arabic, and the Arabic-first landing page (PR #7) are also in place.
 
-- **Kickoff:** 9 Nov 2026
-- **Feature complete:** 20 Nov 2026 (at risk, see the plan)
-- **Commitment / acceptance:** 25 Nov 2026
+- **Day 1:** 6 Dec 2026 (landing page and documented design lock)
+- **Feature work:** 7 Dec to 18 Dec 2026 (10 working days)
+- **Feature complete:** 18 Dec 2026 (at risk, see the plan)
+- **Commitment / acceptance:** 23 Dec 2026
 
 ## Stack
 
-TypeScript · Next.js (App Router) · NestJS · Prisma 6 · PostgreSQL 17 (Docker locally; Neon planned for staging and production) · pnpm workspaces · next-intl, Tailwind CSS v4, CVA-based UI primitives, IBM Plex Sans Arabic, lucide-react · Vitest · Playwright (planned)
+TypeScript · Next.js (App Router) · NestJS · Prisma 6 · PostgreSQL 17 (Docker locally; Neon planned for staging and production) · pnpm workspaces · Tailwind CSS v4, CVA-based UI primitives, IBM Plex Sans Arabic, lucide-react · Vitest · Playwright (planned). The public landing page uses a typed local Arabic/English dictionary; `next-intl` is reserved for the admin shell.
 
 ## Prerequisites
 
@@ -30,6 +44,7 @@ cp .env.example .env
 #   JWT_SECRET             openssl rand -base64 48
 #   TOTP_ENCRYPTION_KEY    openssl rand -base64 32
 #   ADMIN_EMAIL, ADMIN_PASSWORD
+#   NEXT_PUBLIC_LOGIN_URL  optional; omit to use the local /login stub
 
 pnpm install
 pnpm db:up          # starts PostgreSQL and waits for it to be healthy
@@ -42,7 +57,8 @@ pnpm dev            # web on :3000, API on :3001
 
 Then:
 
-- Web: <http://localhost:3000>
+- Landing page: <http://localhost:3000> (Arabic by default, with an English toggle)
+- Login CTA: the local `/login` stub, or `NEXT_PUBLIC_LOGIN_URL` when set
 - UI kit style guide: <http://localhost:3000/style-guide> (development only; other environments return 404 unless `STYLE_GUIDE_ENABLED=true`)
 - API health: <http://localhost:3001/api/health>
 - The style guide includes a health card that fetches `/api/health` through the Next.js rewrite, so a green result proves the browser-to-web-to-API path.
@@ -77,6 +93,16 @@ The seed creates the admin only if it is missing. Re-running it never resets the
 ```
 apps/
   web/        Next.js application
+    src/
+      app/            routes: / (landing), /login, /style-guide
+      components/
+        landing/      public landing-page sections and client islands
+        ui/           CVA-based UI primitives
+      content/
+        landing.ts    typed Arabic/English landing dictionary
+      lib/
+        landing.ts    language storage and login-URL helpers
+    public/images/landing/  placeholder photos and CREDITS.txt
   api/        NestJS REST API (owns Prisma)
     prisma/
       schema.prisma
@@ -85,7 +111,7 @@ apps/
       verify.ts
 packages/
   shared/     Zod environment schema and pure domain math
-Docs/         Product, plan, architecture and schema documents
+Docs/         Product, plan, architecture, schema and landing-page documents
 ```
 
 ## Database
@@ -102,7 +128,7 @@ Docs/         Product, plan, architecture and schema documents
 
 - `pnpm test` runs the unit tests.
 - `pnpm test:coverage` runs the same tests and writes lcov reports for SonarQube Cloud. `packages/shared` and the web UI primitives report coverage; `apps/api` and web route wiring are still analysed for bugs, smells, security, and duplication.
-- Web component tests render to static markup, so they need no browser or jsdom. The dev-only `/style-guide` route exercises the same primitives visually in both LTR and RTL.
+- Web component tests render to static markup, so they need no browser or jsdom. The landing tests cover the Arabic and English copy, the click-to-load map facade, and the login fallback. The dev-only `/style-guide` route exercises the same primitives visually in both LTR and RTL.
 - `pnpm test:integration` creates or resets a separate `mec_test` database, applies the migrations, and checks every database invariant: CHECKs, partial unique indexes, the composite subject FK, `citext`, RESTRICT deletes, and financial consistency.
 - The integration runner refuses any database whose name does not end in `_test`, so it cannot wipe development or production data.
 - `TEST_DATABASE_URL` is optional locally; when omitted, it is derived from `DATABASE_URL` by appending `_test`.
@@ -134,6 +160,7 @@ The required checks are `Format, lint, types, tests, build`, `Apply migration, s
 | [Project Plan](Docs/Project_Plan_Center_Management_System.md) | Schedule, effort, ownership, milestones, risks, Definition of Done |
 | [Project Spec](Docs/project_spec.md)                          | Architecture, security, API outline, environments, decisions log   |
 | [Schema](Docs/schema.md)                                      | Database v6, invariants, constraints, SQL appendix                 |
+| [Landing Page](Docs/Landing_Page/README.md)                   | Brief, spec, UX, visual system, copy deck, OpenDesign prompt       |
 | [PR Review Process](Docs/PR_Review_Process.md)                | Review layers, six-section format, severity, merge gates           |
 | [Security Policy](SECURITY.md)                                | Private vulnerability reporting and secret handling                |
 

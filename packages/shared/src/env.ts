@@ -139,6 +139,9 @@ export const webEnvSchema = z
     // Opts a non-development environment into serving the /style-guide
     // catalogue (for example a preview deployment). Off unless set to "true".
     STYLE_GUIDE_ENABLED: z.enum(['true', 'false']).optional(),
+    // Optional client-portal URL for the landing-page login CTA. When absent,
+    // the page falls back to the local /login stub.
+    NEXT_PUBLIC_LOGIN_URL: httpUrl('NEXT_PUBLIC_LOGIN_URL').optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && !env.API_URL) {

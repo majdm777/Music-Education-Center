@@ -1,55 +1,181 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import HomePage from '@/app/page';
+import { afterEach, describe, expect, it } from 'vitest';
+import { LandingPage } from '@/components/landing/landing-page';
+import { landingContent, mapEmbedUrl, mapLinkUrl } from '@/content/landing';
+import { DEFAULT_LOGIN_URL, resolveLoginUrl } from '@/lib/landing';
 
-const html = renderToStaticMarkup(<HomePage />);
+function render(lang: 'ar' | 'en') {
+  return renderToStaticMarkup(<LandingPage initialLang={lang} />);
+}
 
-describe('landing page', () => {
-  it('leads with the center name and a clear heading', () => {
-    expect(html).toContain('Music &amp; Education Center');
-    expect(html).toContain('A place to learn music');
-    expect(html).toContain('and keep up with school.');
+const arabicPrograms = [
+  'بيانو',
+  'غيتار',
+  'كمان',
+  'رياضيات',
+  'عربي',
+  'إنكليزي',
+  'فيزياء',
+  'كيمياء',
+  'أجندة',
+];
+const englishPrograms = [
+  'Piano',
+  'Guitar',
+  'Violin',
+  'Math',
+  'Arabic',
+  'English',
+  'Physics',
+  'Chemistry',
+  'Agenda',
+];
+
+describe('landing page: Arabic (default)', () => {
+  const html = render('ar');
+
+  it('leads with the center name and the fixed tagline', () => {
+    expect(html).toContain('تجاوز');
+    expect(html).toContain('تجاوز... تعلّم، أبدع، وتقدّم');
+    expect(html).toContain('مركز تجاوز');
   });
 
-  it('lists every seeded program', () => {
-    const programs = [
-      'Piano',
-      'Guitar',
-      'Violin',
-      'Math',
-      'Arabic',
-      'English',
-      'Physics',
-      'Chemistry',
-      'Agenda',
-    ];
-
-    for (const program of programs) {
+  it('lists every program', () => {
+    for (const program of arabicPrograms) {
       expect(html).toContain(`>${program}<`);
     }
   });
 
-  it('links the in-page anchors and the font license', () => {
-    for (const anchor of ['#programs', '#how-it-works', '#visit']) {
+  it('renders the contact details and opening hours', () => {
+    expect(html).toContain('href="tel:+96103123456"');
+    expect(html).toContain('+961 03 123 456');
+    expect(html).toContain('شيّاح');
+    expect(html).toContain('9:00–21:00');
+    expect(html).toContain('الأحد مغلق');
+  });
+
+  it('shows the map facade without loading a third-party frame', () => {
+    expect(html).toContain('عرض الخريطة');
+    expect(html).toContain('افتح في خرائط Google');
+    expect(html).not.toContain('<iframe');
+  });
+
+  it('renders every FAQ question, closed by default', () => {
+    for (const item of landingContent.ar.faq.items) {
+      expect(html).toContain(item.question);
+    }
+
+    expect(html.match(/id="faq-question-/g)?.length).toBe(8);
+    expect(html.match(/aria-controls="faq-answer-/g)?.length).toBe(8);
+  });
+
+  it('links the in-page sections and the language toggle target', () => {
+    for (const anchor of ['#programs', '#why', '#how', '#faq', '#location']) {
       expect(html).toContain(`href="${anchor}"`);
     }
 
-    expect(html).toContain('id="programs"');
-    expect(html).toContain('id="how-it-works"');
-    expect(html).toContain('id="visit"');
-    expect(html).toContain('href="/fonts/OFL.txt"');
+    for (const id of ['programs', 'why', 'how', 'about', 'faq', 'location', 'main']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+
+    expect(html).toContain('>English<');
   });
 
-  it('publishes the real opening hours', () => {
+  it('keeps one H1 and uses the Arabic direction', () => {
+    expect(html.match(/<h1/g)?.length).toBe(1);
+    expect(landingContent.ar.dir).toBe('rtl');
+  });
+});
+
+describe('landing page: English', () => {
+  const html = render('en');
+
+  it('switches the copy to English while keeping the brand name', () => {
+    expect(html).toContain('Tajawaz');
+    expect(html).toContain('Tajawaz... learn, create, and move forward.');
+    expect(html).toContain('Log in');
+  });
+
+  it('lists every program in English', () => {
+    for (const program of englishPrograms) {
+      expect(html).toContain(`>${program}<`);
+    }
+  });
+
+  it('translates the FAQ and the map facade', () => {
+    expect(html).toContain('What ages do you accept?');
+    expect(html).toContain('Can I pay by card?');
+    expect(html).toContain('Show map');
+    expect(html).toContain('Open in Google Maps');
     expect(html).toContain('Monday to Saturday');
-    expect(html).toContain('9:00 – 21:00');
-    expect(html).toContain('Sunday');
-    expect(html).toContain('Closed');
   });
 
-  it('does not invent contact details or prices', () => {
-    expect(html).not.toContain('tel:');
-    expect(html).not.toContain('mailto:');
-    expect(html).not.toMatch(/USD|LBP|\$\d/);
+  it('uses the English direction and does not render a live map', () => {
+    expect(landingContent.en.dir).toBe('ltr');
+    expect(html).not.toContain('<iframe');
+  });
+});
+
+describe('landing page: safety and claims', () => {
+  for (const lang of ['ar', 'en'] as const) {
+    const html = render(lang);
+
+    it(`publishes no prices or currency amounts (${lang})`, () => {
+      expect(html).not.toMatch(/\$\s*\d/);
+      expect(html).not.toMatch(/\bUSD\b|\bLBP\b/);
+      expect(html).not.toMatch(/سعر|أسعار|خصم|عرض خاص/);
+    });
+
+    it(`makes no unverifiable claims (${lang})`, () => {
+      expect(html).not.toMatch(/#1|number one|world-class/i);
+      expect(html).not.toMatch(/\bbest\b/i);
+      expect(html).not.toMatch(/guarantee/i);
+      expect(html).not.toContain('mailto:');
+
+      // Check the copy itself, so inline styles (e.g. height: 100%) do not
+      // produce a false positive.
+      const copy = JSON.stringify(landingContent[lang]);
+      expect(copy).not.toMatch(/100%|الأفضل|رقم ١|ضمان|مضمون/);
+    });
+
+    it(`does not collect data or frame the site (${lang})`, () => {
+      expect(html).not.toContain('<form');
+      expect(html).not.toContain('developer');
+      expect(html).not.toContain('portfolio');
+    });
+  }
+});
+
+describe('login target', () => {
+  afterEach(() => {
+    delete process.env.NEXT_PUBLIC_LOGIN_URL;
+  });
+
+  it('falls back to the /login stub when the URL is missing', () => {
+    delete process.env.NEXT_PUBLIC_LOGIN_URL;
+    const html = render('ar');
+
+    expect(resolveLoginUrl(undefined)).toBe(DEFAULT_LOGIN_URL);
+    expect(html).toContain('href="/login"');
+  });
+
+  it('uses NEXT_PUBLIC_LOGIN_URL when it is a valid HTTP(S) URL', () => {
+    process.env.NEXT_PUBLIC_LOGIN_URL = 'https://portal.example.com/login';
+    const html = render('en');
+
+    expect(html).toContain('href="https://portal.example.com/login"');
+  });
+
+  it('ignores an invalid URL at runtime instead of emitting it', () => {
+    expect(resolveLoginUrl('javascript:alert(1)')).toBe(DEFAULT_LOGIN_URL);
+    expect(resolveLoginUrl('not a url')).toBe(DEFAULT_LOGIN_URL);
+  });
+});
+
+describe('map URLs', () => {
+  it('builds an embed URL and a deep link for the configured area', () => {
+    expect(mapEmbedUrl()).toContain('https://www.google.com/maps?q=Chiyeh%2C%20Lebanon');
+    expect(mapEmbedUrl()).toContain('output=embed');
+    expect(mapLinkUrl()).toContain('https://www.google.com/maps/search/?api=1&query=');
   });
 });
