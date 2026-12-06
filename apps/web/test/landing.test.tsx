@@ -1,11 +1,22 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
+import { Header } from '@/components/landing/header';
 import { LandingPage } from '@/components/landing/landing-page';
+import {
+  applyDocumentLanguage,
+  LanguageProvider,
+  useLanguage,
+} from '@/components/landing/language';
 import { landingContent, mapEmbedUrl, mapLinkUrl } from '@/content/landing';
 import { DEFAULT_LOGIN_URL, resolveLoginUrl } from '@/lib/landing';
 
 function render(lang: 'ar' | 'en') {
   return renderToStaticMarkup(<LandingPage initialLang={lang} />);
+}
+
+function LanguageConsumer() {
+  useLanguage();
+  return null;
 }
 
 const arabicPrograms = [
@@ -113,6 +124,38 @@ describe('landing page: English', () => {
   it('uses the English direction and does not render a live map', () => {
     expect(landingContent.en.dir).toBe('ltr');
     expect(html).not.toContain('<iframe');
+  });
+});
+
+describe('landing page: language shell', () => {
+  it('renders the mobile drawer and its controls when opened', () => {
+    const html = renderToStaticMarkup(
+      <LanguageProvider initialLang="en">
+        <Header initialOpen />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('id="landing-mobile-menu"');
+    expect(html).toContain('aria-label="Close"');
+    expect(html).toContain('href="#programs"');
+  });
+
+  it('requires a language provider', () => {
+    expect(() => renderToStaticMarkup(<LanguageConsumer />)).toThrow(
+      'useLanguage must be used inside a LanguageProvider',
+    );
+  });
+
+  it('maps each language to its document direction', () => {
+    const root = { lang: '', dir: '' };
+
+    applyDocumentLanguage('ar', root);
+    expect(root).toEqual({ lang: 'ar', dir: 'rtl' });
+
+    applyDocumentLanguage('en', root);
+    expect(root).toEqual({ lang: 'en', dir: 'ltr' });
   });
 });
 

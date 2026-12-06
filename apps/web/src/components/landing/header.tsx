@@ -10,9 +10,9 @@ import { LanguageToggle, useLanguage } from './language';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Header() {
+export function Header({ initialOpen = false }: { initialOpen?: boolean }) {
   const { content } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const loginUrl = resolveLoginUrl(process.env.NEXT_PUBLIC_LOGIN_URL);

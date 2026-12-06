@@ -69,24 +69,24 @@ The seed creates the admin only if it is missing. Re-running it never resets the
 
 ## Scripts
 
-| Script                              | What it does                                                           |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                          | Builds `@mec/shared`, then runs web and API in watch mode              |
-| `pnpm build`                        | Builds shared, generates Prisma Client, builds API and web             |
-| `pnpm lint`                         | ESLint over the workspace                                              |
-| `pnpm typecheck`                    | Generates Prisma Client, then type-checks every package                |
-| `pnpm test`                         | Unit tests (shared and web UI kit; API tests run here once they exist) |
-| `pnpm test:coverage`                | Unit tests with lcov output for SonarQube Cloud                        |
-| `pnpm test:integration`             | Resets `mec_test` and runs the API database tests                      |
-| `pnpm format` / `pnpm format:check` | Prettier                                                               |
-| `pnpm db:up` / `pnpm db:down`       | Local PostgreSQL lifecycle                                             |
-| `pnpm db:migrate`                   | Create and apply a migration while changing the schema                 |
-| `pnpm db:deploy`                    | Apply committed migrations (first run, staging, prod, CI)              |
-| `pnpm db:seed`                      | Seed local data                                                        |
-| `pnpm db:reset`                     | Drop and recreate the local database, then seed                        |
-| `pnpm db:verify`                    | Assert the indexes, CHECKs, foreign keys and sequence                  |
-| `pnpm db:drift`                     | Compare the live database with `prisma/schema.prisma`                  |
-| `pnpm db:studio`                    | Prisma Studio                                                          |
+| Script                              | What it does                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Builds `@mec/shared`, then runs web and API in watch mode                             |
+| `pnpm build`                        | Builds shared, generates Prisma Client, builds API and web                            |
+| `pnpm lint`                         | ESLint over the workspace                                                             |
+| `pnpm typecheck`                    | Generates Prisma Client, then type-checks every package                               |
+| `pnpm test`                         | Unit tests (shared, web UI kit, and landing page; API tests run here once they exist) |
+| `pnpm test:coverage`                | Unit tests with lcov output for SonarQube Cloud                                       |
+| `pnpm test:integration`             | Resets `mec_test` and runs the API database tests                                     |
+| `pnpm format` / `pnpm format:check` | Prettier                                                                              |
+| `pnpm db:up` / `pnpm db:down`       | Local PostgreSQL lifecycle                                                            |
+| `pnpm db:migrate`                   | Create and apply a migration while changing the schema                                |
+| `pnpm db:deploy`                    | Apply committed migrations (first run, staging, prod, CI)                             |
+| `pnpm db:seed`                      | Seed local data                                                                       |
+| `pnpm db:reset`                     | Drop and recreate the local database, then seed                                       |
+| `pnpm db:verify`                    | Assert the indexes, CHECKs, foreign keys and sequence                                 |
+| `pnpm db:drift`                     | Compare the live database with `prisma/schema.prisma`                                 |
+| `pnpm db:studio`                    | Prisma Studio                                                                         |
 
 ## Layout
 

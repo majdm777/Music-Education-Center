@@ -32,6 +32,15 @@ function persistLang(lang: Lang) {
   }
 }
 
+/**
+ * Keeps the document language and direction in sync with the visible copy.
+ * Exported so the mapping can be tested without a DOM.
+ */
+export function applyDocumentLanguage(lang: Lang, root: Pick<HTMLElement, 'lang' | 'dir'>): void {
+  root.lang = lang;
+  root.dir = landingContent[lang].dir;
+}
+
 export function LanguageProvider({
   initialLang,
   children,
@@ -71,9 +80,7 @@ export function LanguageProvider({
 
   // Keep the document language and direction in sync with the visible copy.
   useEffect(() => {
-    const root = document.documentElement;
-    root.lang = lang;
-    root.dir = landingContent[lang].dir;
+    applyDocumentLanguage(lang, document.documentElement);
   }, [lang]);
 
   const value = useMemo<LanguageContextValue>(
