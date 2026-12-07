@@ -1,91 +1,16 @@
 'use client';
 
 import { Menu, Music2, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { resolveLoginUrl } from '@/lib/landing';
+import { useDrawer } from '@/lib/use-drawer';
 import { cn } from '@/lib/utils';
 import { LanguageToggle, useLanguage } from './language';
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 export function Header({ initialOpen = false }: { initialOpen?: boolean }) {
   const { content } = useLanguage();
-  const [open, setOpen] = useState(initialOpen);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const { open, setOpen, triggerRef, drawerRef } = useDrawer({ initialOpen });
   const loginUrl = resolveLoginUrl(process.env.NEXT_PUBLIC_LOGIN_URL);
-
-  // Release the drawer when the desktop layout takes over. Otherwise the body
-  // stays scroll-locked behind a drawer that CSS has already hidden.
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    const onBreakpoint = () => {
-      if (desktop.matches) {
-        setOpen(false);
-      }
-    };
-
-    if (desktop.matches) {
-      setOpen(false);
-      return;
-    }
-
-    desktop.addEventListener('change', onBreakpoint);
-    return () => desktop.removeEventListener('change', onBreakpoint);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    const drawer = drawerRef.current;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const items = drawer
-      ? Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      : [];
-    items[0]?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-
-      if (event.key !== 'Tab' || items.length === 0) {
-        return;
-      }
-
-      const first = items[0];
-      const last = items[items.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      (previouslyFocused ?? triggerRef.current)?.focus();
-    };
-  }, [open]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80">
