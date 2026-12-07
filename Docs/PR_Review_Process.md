@@ -165,8 +165,8 @@ only when it hides a bug or makes code genuinely hard to read.
 3. **Author fixes failures** before requesting a human review. Do not ask a
    reviewer to debug a red pipeline.
 4. **Reviewer writes the six-section review.** Read the diff, not only the
-   summary. Run the branch locally for anything touching money, dates, or
-   migrations.
+   summary. Run the branch locally for anything touching money, dates,
+   migrations, or user-facing copy.
 5. **Author responds to every issue.** Fix it, or explain with a concrete reason
    why it should not change. Resolve the conversation only after the reviewer
    agrees.
@@ -203,6 +203,36 @@ Branch protection is the target state for both `main` and `initial-setup`: no
 direct pushes, no force pushes, no deletion. Until protection is enabled on a
 branch, these gates are still team policy. A maintainer who pushes or merges
 around them creates a review failure, not a shortcut.
+
+## Reviewing the landing page
+
+The public landing page is the center's first impression, and it carries legal
+and brand risk that ordinary UI changes do not. Review it against
+[`Docs/Landing_Page/04_Copywriting_Guide.md`](Landing_Page/04_Copywriting_Guide.md)
+and the rest of [`Docs/Landing_Page/`](Landing_Page/README.md).
+
+- Does the Arabic copy match the approved deck, and does the English toggle say
+  the same thing rather than a looser paraphrase?
+- Are the banned claims absent: no prices, guarantees, rankings, "#1", invented
+  testimonials, invented metrics, credentials, or student data?
+- Is there no public signup, demo form, or data collection? Enrollment must stay
+  by visit or call.
+- Is Arabic the default, with the same-URL English toggle and a persisted choice?
+- Does the header login CTA use `NEXT_PUBLIC_LOGIN_URL` when it is set, and fall
+  back to `/login` only when it is unset? An invalid value must fail build
+  validation rather than silently falling back.
+- Does the Google Map load only after a user action? The initial HTML must not
+  contain an iframe, and the CSP `frame-src` must be the only relaxation.
+- Do images have recorded provenance, avoid identifiable children, and avoid AI
+  generation?
+- Does the page keep one `h1`, a working skip link, visible focus, a focus-trapped
+  mobile drawer, and AA contrast in both directions?
+- Do the landing tests cover both languages, the map facade, the login fallback,
+  and the no-claims rules?
+
+A copy change that contradicts an approved decision is a Blocker. A visual or
+wording preference is Minor. Do not let accessibility or claim violations merge
+as "later polish".
 
 ## Reviewing database changes
 

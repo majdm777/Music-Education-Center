@@ -1,29 +1,9 @@
-import { HealthCard } from '@/components/health-card';
+import { LandingPage } from '@/components/landing/landing-page';
 
+/**
+ * Public landing page. Arabic is rendered on the server; the language toggle
+ * takes over in the browser. See `LandingPage` for the `initialLang` test hook.
+ */
 export default function HomePage() {
-  return (
-    <main className="page">
-      <div className="card">
-        <p className="eyebrow">Environment setup</p>
-        <h1>Music &amp; Education Center</h1>
-        <p className="lede">
-          The workspace, database schema and API are wired. This page checks the
-          browser-to-web-to-API path through the Next.js rewrite.
-        </p>
-
-        <HealthCard />
-
-        <ul className="links">
-          <li>
-            <a href="https://github.com/majdm777/Music-Education-Center/tree/main/Docs">
-              Documentation
-            </a>
-          </li>
-          <li>
-            <a href="/api/health">Raw API health response</a>
-          </li>
-        </ul>
-      </div>
-    </main>
-  );
+  return <LandingPage />;
 }

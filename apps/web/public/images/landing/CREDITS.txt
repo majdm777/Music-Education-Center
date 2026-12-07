@@ -1,0 +1,23 @@
+Landing page image credits
+==========================
+
+These images are temporary placeholders for the تجاوز / Tajawaz landing page.
+They are not photos of the center. Replace them with real center photos (no
+identifiable students) before launch, and update this file.
+
+Both files are licensed under CC0 1.0 (Public Domain Dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+1. hero-piano.jpg
+   Title:  Fingers on the piano keys (Unsplash)
+   Author: Gabriel Barletta (gabebarletta)
+   Source: https://commons.wikimedia.org/wiki/File:Fingers_on_the_piano_keys_(Unsplash).jpg
+   Original: https://unsplash.com/photos/5XeQkBls-3k
+
+2. music-room.jpg
+   Title:  Čelo and Violin with bow on the small table
+   Author: Marko Milivojevic (milim84) / PIXNIO
+   Source: https://commons.wikimedia.org/wiki/File:%C4%8Celo_and_Violin_with_bow_on_the_small_table_(2019-06-30_13.00.34_by_Marko_Milivojevic_@PIXNIO_2590929).jpg
+   Original: https://pixnio.com/people/musicians/cello-and-violin-with-bow-on-the-small-table
+
+No AI-generated images are used.

@@ -1,6 +1,6 @@
 # Project Spec: Music & Education Center Management System
 
-**Version:** 1.0 (v6 decisions integrated, 4 Nov 2026)  **Date:** 4 Nov 2026
+**Version:** 1.1 (landing page and 6 Dec 2026 baseline)  **Date:** 6 Dec 2026
 **Client:** Abdullah Maatouk  **Team Lead:** Majd Maatouk
 **Team:** Majd Maatouk, Mirna Derbieh (design and engineering), Ali Othman (DevOps)
 **Related documents:** `PRD_Center_Management_System.md`, `Project_Plan_Center_Management_System.md`, `schema.md` (v6, including the SQL constraints Prisma cannot express)
@@ -115,7 +115,12 @@ Example: Math, group, 20 USD, Grade 3 (rate 1.2) → **24 USD**. The result is s
 
 ## 1.6 Out of Scope (v1)
 
-Public website, accounts for teachers, parents, or students, online payments, messages to parents, per-session billing, installment schedules, rooms, attendance and make-up tracking, recurring expenses, automatic teacher pay, video lessons, and extra user roles. See the PRD stretch goals for the next-version list.
+Public website features beyond the informational landing page: accounts for
+teachers, parents, or students, online enrollment/payments, messages to parents,
+per-session billing, installment schedules, rooms, attendance and make-up
+tracking, recurring expenses, automatic teacher pay, video lessons, and extra
+user roles. The landing page is in scope as an informational page with no data
+collection. See the PRD stretch goals for the next-version list.
 
 ---
 
@@ -135,7 +140,7 @@ Public website, accounts for teachers, parents, or students, online payments, me
 | Backup storage | Cloudflare R2 (free tier) | Encrypted daily database dumps |
 | Source control and CI | GitHub, GitHub Actions | Also runs the daily backup job |
 | Repo layout | pnpm workspaces: `apps/web`, `apps/api`, `packages/shared` | Shared types and Zod schemas |
-| i18n | next-intl | Arabic and English dictionaries |
+| i18n | next-intl (admin); typed Arabic/English dictionary (landing page) | The landing page avoids a runtime i18n dependency |
 | Forms and data | React Hook Form + Zod, TanStack Query, TanStack Table | |
 | Calendar | FullCalendar (open-source core) | Day and week time grids, RTL |
 | Charts | shadcn charts (Recharts) | |
@@ -143,7 +148,7 @@ Public website, accounts for teachers, parents, or students, online payments, me
 | PDF receipts | `@react-pdf/renderer` or pdfmake with an Arabic font | Day-1 Arabic test. Fallback: HTML receipt printed to PDF |
 | Dates and time zone | `date-fns` + `date-fns-tz` (Asia/Beirut) | |
 | Money | Prisma `Decimal` and `decimal.js` | Never floats |
-| Testing | Vitest (shared unit tests and API database integration tests), Playwright (planned) | |
+| Testing | Vitest (shared unit tests, API database integration tests, and static landing-page renders), Playwright (planned) | |
 | Monitoring | Sentry free tier, free uptime checker | Ali confirms current limits |
 
 ## 2.2 Engineering Requirements
@@ -193,6 +198,40 @@ flowchart LR
 - **Cookie sessions.** A short-lived signed token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, renewed on activity to give the 30-minute idle timeout.
 - **Stateless API.** All state is in Postgres.
 - **Portable by design.** No Vercel-only features, so the same code can move to another host.
+
+### Public landing page
+
+The landing page is a separate, public surface that shares the web app but not
+the admin session or data.
+
+- **Route:** `/`. Arabic is rendered on the server; English is a client-side
+  toggle that flips `lang`/`dir` and stores the choice in `localStorage`.
+- **Content:** a typed dictionary in `apps/web/src/content/landing.ts` with both
+  languages. No new i18n dependency for this page. The admin shell can adopt
+  `next-intl` independently later; the content module is the boundary.
+- **Rendering:** the route stays a server component. Client islands cover the
+  language toggle, mobile navigation, FAQ accordion, and map facade. No
+  animation library.
+- **Login:** `NEXT_PUBLIC_LOGIN_URL` is validated as an HTTP(S) URL when set;
+  otherwise the CTA points at the minimal `/login` stub. The stub is a public
+  placeholder and does not authenticate anyone.
+- **Images:** local files under `apps/web/public/images/landing/`, with source
+  and licence records in `CREDITS.txt`. No remote image host and no AI images.
+- **Map:** a click-to-load facade. The Google Maps iframe is not requested until
+  the user presses the button. CSP adds
+  `frame-src https://www.google.com https://maps.google.com`; the existing
+  `X-Frame-Options: DENY` and `frame-ancestors 'none'` remain because they
+  control who may frame this site, not which frames it may load.
+- **Data:** the page reads no database records and posts no forms. No student,
+  parent, teacher, or payment data can reach it.
+- **Metadata:** Arabic title and description. No JSON-LD until the real name,
+  address, and phone exist, so placeholder contact details are not published as
+  structured data.
+- **Privacy:** no analytics, cookies, remote fonts, or third-party scripts
+  before the map is opened.
+
+Landing-page design and copy decisions live in
+[`Landing_Page/`](Landing_Page/README.md).
 
 ## 2.4 System Design
 
@@ -294,8 +333,13 @@ Everything else runs inside the app.
 
 ### Internationalization
 
-- All text uses translation keys. Layout uses logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`). The `dir` attribute follows the language.
-- Numbers, dates, and currency are formatted per language. Receipts are bilingual.
+- All admin text uses translation keys. Layout uses logical CSS properties
+  (`ms-`, `me-`, `ps-`, `pe-`). The `dir` attribute follows the language.
+- The public landing page uses a self-contained typed Arabic/English dictionary
+  instead of `next-intl`, so it has no runtime i18n dependency. Both languages
+  live in one module and cannot drift into partial translations.
+- Numbers, dates, and currency are formatted per language. Receipts are
+  bilingual. Public phone numbers and opening hours use Western digits.
 
 ## 2.5 Schema v6 changes (applied)
 
@@ -320,6 +364,8 @@ All of these are implemented in `schema.md`. That document is the single source 
 | Balance and currency errors | Unit tests and a manual cross-check against a spreadsheet before launch |
 | Backups not restorable | Restore test before launch and regularly after |
 | 2FA lockout of the only admin | Recovery codes and Ali's documented reset script |
+| Landing page publishes placeholder contact details or unverified claims | Track every placeholder in the landing-page README and copy guide; replace before launch; no invented proof; review the no-hype checklist |
+| Map embed weakens the CSP or adds a third-party request | Click-to-load facade; `frame-src` limited to Google Maps; no iframe before user action |
 
 ## 2.7 Hosting Risk (accepted by the client)
 
@@ -351,6 +397,11 @@ Vercel's free Hobby plan is for non-commercial use and allows one team member, s
 | Repo | One repo, Next.js and NestJS, pnpm workspaces |
 | Release approval | Pull request with one teammate approval (2 of 3 with the author) |
 | Team Lead | Majd Maatouk |
+| Landing page identity | Center-branded for تجاوز, Arabic-first, full English toggle. No developer credit |
+| Landing page scope | Informational only: no prices, signup, form, analytics, or data collection |
+| Landing page i18n | Typed local dictionary and client toggle; no `next-intl` dependency on `/` |
+| Landing page map | Click-to-load Google Maps facade; `frame-src` for Google only |
+| Landing page images | Temporary CC0 files stored locally; no AI images; replaced by real photos |
 
 ## 2.9 Open Items
 
@@ -358,5 +409,7 @@ Vercel's free Hobby plan is for non-commercial use and allows one team member, s
 - Mirna: Arabic PDF test (library and font) on day 1; FullCalendar RTL check.
 - Team: default lesson lengths per subject (Subject data) and default open hours (Settings), entered before the client review.
 - Product Manager: Mirna Derbieh (confirmed 4 Nov 2026).
-- Center name, logo, and colors are placeholders until the client provides them.
+- Center name confirmed as **تجاوز** (Tajawaz). The logo and final brand colours are still placeholders supplied by the client later.
+- Landing page: real phone, address detail, map pin, center photos, and client portal URL are pending from the client. Dummy values and a `/login` stub are used until then.
 - Done 4 Nov 2026: `PRD_Center_Management_System.md`, `Project_Plan_Center_Management_System.md` and `schema.md` updated for own authentication, the new stack and the v6 schema changes.
+- Baseline 6 Dec 2026: Day 1 is Sunday 6 December; feature work runs 7–18 Dec with buffer to 23 Dec. Landing-page design documents added under `Landing_Page/`.

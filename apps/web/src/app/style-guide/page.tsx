@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { CalendarDays, Download, Plus, Search, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { HealthCard } from '@/components/health-card';
 import {
   Alert,
   Badge,
@@ -118,7 +119,11 @@ export default function StyleGuidePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-8">
+    <main
+      lang="en"
+      dir="ltr"
+      className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-8"
+    >
       <PageHeader
         eyebrow="Development only"
         title="Base UI kit"
@@ -401,6 +406,14 @@ export default function StyleGuidePage() {
             ))}
           </TableBody>
         </Table>
+      </Section>
+
+      <Section
+        id="health"
+        title="Health check"
+        description="The card calls /api/health through the Next.js rewrite. A green result proves the browser-to-web-to-API path."
+      >
+        <HealthCard />
       </Section>
 
       <Section

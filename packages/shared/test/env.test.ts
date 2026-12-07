@@ -173,6 +173,20 @@ describe('webEnvSchema', () => {
 
     expect(result.success).toBe(false);
   });
+
+  it('accepts a valid login URL and rejects a non-HTTP one', () => {
+    const valid = webEnvSchema.safeParse({
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_LOGIN_URL: 'https://portal.example.com/login',
+    });
+    const invalid = webEnvSchema.safeParse({
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_LOGIN_URL: 'javascript:alert(1)',
+    });
+
+    expect(valid.success).toBe(true);
+    expect(invalid.success).toBe(false);
+  });
 });
 
 describe('loadApiEnv', () => {
