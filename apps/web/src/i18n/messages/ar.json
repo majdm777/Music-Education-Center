@@ -2,6 +2,9 @@
   "admin": {
     "brand": "تجاوز",
     "brandTagline": "إدارة المركز",
+    "meta": {
+      "title": "إدارة المركز | تجاوز"
+    },
     "nav": {
       "dashboard": "لوحة التحكم"
     },
