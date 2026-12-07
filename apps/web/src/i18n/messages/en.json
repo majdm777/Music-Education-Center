@@ -1,0 +1,25 @@
+{
+  "admin": {
+    "brand": "Tajawaz",
+    "brandTagline": "Center admin",
+    "meta": {
+      "title": "Center admin | Tajawaz"
+    },
+    "nav": {
+      "dashboard": "Dashboard"
+    },
+    "language": {
+      "english": "English",
+      "arabic": "العربية",
+      "switchToEnglish": "Switch to English",
+      "switchToArabic": "Switch to Arabic"
+    },
+    "dashboard": {
+      "eyebrow": "Overview",
+      "title": "Dashboard",
+      "description": "A summary of center activity. Figures and reminders appear here once the modules are connected.",
+      "placeholderTitle": "Dashboard in progress",
+      "placeholderBody": "Cards and reminders will be built with the students, enrollments, and payments modules."
+    }
+  }
+}

@@ -19,7 +19,10 @@ The foundation is in place: pnpm workspace, Next.js web app, NestJS API,
 PostgreSQL 17, a hardened Prisma v6 schema with the SQL constraints Prisma cannot
 express, idempotent seed, health check, integration tests for every database
 invariant, and CI with drift and dependency checks. The UI kit, vendored IBM Plex
-Sans Arabic, and the Arabic-first landing page (PR #7) are also in place.
+Sans Arabic, and the Arabic-first landing page (PR #7) are also in place. The
+admin shell has a cookie-based Arabic/English `next-intl` foundation, a language
+switcher, `Intl` formatting helpers, and an `(admin)` route group with a
+`/dashboard` placeholder; the landing page keeps its own typed dictionary.
 
 - **Day 1:** 6 Dec 2026 (landing page and documented design lock)
 - **Feature work:** 7 Dec to 18 Dec 2026 (10 working days)

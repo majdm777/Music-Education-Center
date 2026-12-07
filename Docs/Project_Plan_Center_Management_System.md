@@ -79,6 +79,7 @@ branch. The landing page is the only public route in this phase.
 | UI kit | Tailwind v4 tokens, CVA primitives, style guide, and health card (PR #5) |
 | Fonts | IBM Plex Sans Arabic vendored locally; no build-time font fetch (PR #6) |
 | Landing page | Arabic-first `/`, AR/EN dictionary, map facade, `/login` stub, tests, and design documents (PR #7) |
+| Admin i18n foundation | `next-intl` in cookie mode (no URL prefix), AR/EN admin catalogs, language switcher, document `lang`/`dir` sync, `Intl` helpers, and an `(admin)` route group with `/dashboard` |
 
 Still open before deployment:
 

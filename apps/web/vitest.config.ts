@@ -19,9 +19,11 @@ export default defineConfig({
       reportsDirectory: 'coverage',
       include: [
         'src/components/ui/**/*.tsx',
-        'src/lib/**/*.ts',
+        'src/components/admin/**/*.tsx',
         'src/components/landing/**/*.tsx',
         'src/content/**/*.ts',
+        'src/i18n/**/*.ts',
+        'src/lib/**/*.ts',
       ],
       exclude: ['src/components/ui/index.ts', 'src/**/*.test.tsx'],
     },
