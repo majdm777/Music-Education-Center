@@ -80,6 +80,7 @@ branch. The landing page is the only public route in this phase.
 | Fonts | IBM Plex Sans Arabic vendored locally; no build-time font fetch (PR #6) |
 | Landing page | Arabic-first `/`, AR/EN dictionary, map facade, `/login` stub, tests, and design documents (PR #7) |
 | Admin i18n foundation | `next-intl` in cookie mode (no URL prefix), AR/EN admin catalogs, language switcher, document `lang`/`dir` sync, `Intl` helpers, and an `(admin)` route group with `/dashboard` |
+| Admin shell | Full-height sidebar from `lg`, focus-trapped drawer below it, planned-module navigation, and the RTL/375px checklist in `Docs/Admin_Shell.md` |
 
 Still open before deployment:
 

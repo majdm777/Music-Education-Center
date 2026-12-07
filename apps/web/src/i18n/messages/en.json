@@ -6,7 +6,21 @@
       "title": "Center admin | Tajawaz"
     },
     "nav": {
-      "dashboard": "Dashboard"
+      "label": "Admin sections",
+      "dashboard": "Dashboard",
+      "students": "Students",
+      "calendar": "Calendar",
+      "teachers": "Teachers",
+      "subjects": "Subjects & grades",
+      "payments": "Payments",
+      "expenses": "Expenses",
+      "settings": "Settings",
+      "soon": "Soon"
+    },
+    "shell": {
+      "menu": "Admin menu",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "language": {
       "english": "English",

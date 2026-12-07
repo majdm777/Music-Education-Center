@@ -6,7 +6,21 @@
       "title": "إدارة المركز | تجاوز"
     },
     "nav": {
-      "dashboard": "لوحة التحكم"
+      "label": "أقسام الإدارة",
+      "dashboard": "لوحة التحكم",
+      "students": "الطلاب",
+      "calendar": "التقويم",
+      "teachers": "الأساتذة",
+      "subjects": "المواد والصفوف",
+      "payments": "المدفوعات",
+      "expenses": "المصاريف",
+      "settings": "الإعدادات",
+      "soon": "قريباً"
+    },
+    "shell": {
+      "menu": "قائمة الإدارة",
+      "openMenu": "فتح القائمة",
+      "closeMenu": "إغلاق القائمة"
     },
     "language": {
       "english": "English",
