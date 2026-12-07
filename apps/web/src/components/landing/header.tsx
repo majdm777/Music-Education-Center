@@ -24,7 +24,7 @@ export function Header({ initialOpen = false }: { initialOpen?: boolean }) {
       return;
     }
 
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const desktop = window.matchMedia('(min-width: 64rem)');
     const onBreakpoint = () => {
       if (desktop.matches) {
         setOpen(false);
