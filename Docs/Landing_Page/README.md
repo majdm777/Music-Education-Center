@@ -4,7 +4,7 @@ Design and delivery documents for the public **تجاوز / Tajawaz** landing pa
 
 | Field | Value |
 | --- | --- |
-| Status | Implemented; in review (PR #7) |
+| Status | Merged in PR #7 (6 December 2026) |
 | Day 1 | 6 December 2026 |
 | Owner | Mirna Derbieh |
 | Route | `/` (Arabic by default, English toggle) |
@@ -65,3 +65,4 @@ it disagrees on implementation, `project_spec.md` wins.
 | --- | --- |
 | 6 Dec 2026 | Initial design lock: Arabic-first page, six documents, timeline re-baselined |
 | 6 Dec 2026 | Implementation complete: route, bilingual content, components, tests, images, credits |
+| 6 Dec 2026 | Merged to `initial-setup` via PR #7 (squash `5d137bf`) |
