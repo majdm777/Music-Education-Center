@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { loadWebEnv } from '@mec/shared';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const env = loadWebEnv(process.env);
 const apiUrl = env.API_URL.replace(/\/+$/, '');
@@ -66,4 +67,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Admin-only i18n. The public landing page keeps its typed dictionary.
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
+
+export default withNextIntl(nextConfig);

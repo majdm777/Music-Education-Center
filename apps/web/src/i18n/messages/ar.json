@@ -1,0 +1,22 @@
+{
+  "admin": {
+    "brand": "تجاوز",
+    "brandTagline": "إدارة المركز",
+    "nav": {
+      "dashboard": "لوحة التحكم"
+    },
+    "language": {
+      "english": "English",
+      "arabic": "العربية",
+      "switchToEnglish": "التبديل إلى الإنجليزية",
+      "switchToArabic": "التبديل إلى العربية"
+    },
+    "dashboard": {
+      "eyebrow": "نظرة عامة",
+      "title": "لوحة التحكم",
+      "description": "ملخص نشاط المركز. ستظهر الأرقام والتنبيهات هنا عند ربط الوحدات.",
+      "placeholderTitle": "لوحة التحكم قيد الإعداد",
+      "placeholderBody": "ستُبنى البطاقات والتنبيهات مع وحدات الطلاب والاشتراكات والمدفوعات."
+    }
+  }
+}

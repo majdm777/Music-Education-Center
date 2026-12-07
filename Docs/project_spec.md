@@ -207,8 +207,8 @@ the admin session or data.
 - **Route:** `/`. Arabic is rendered on the server; English is a client-side
   toggle that flips `lang`/`dir` and stores the choice in `localStorage`.
 - **Content:** a typed dictionary in `apps/web/src/content/landing.ts` with both
-  languages. No new i18n dependency for this page. The admin shell can adopt
-  `next-intl` independently later; the content module is the boundary.
+  languages. No i18n dependency for this page. The admin shell adopts
+  `next-intl` independently; the content module is the boundary.
 - **Rendering:** the route stays a server component. Client islands cover the
   language toggle, mobile navigation, FAQ accordion, and map facade. No
   animation library.
@@ -335,10 +335,17 @@ Everything else runs inside the app.
 
 - All admin text uses translation keys. Layout uses logical CSS properties
   (`ms-`, `me-`, `ps-`, `pe-`). The `dir` attribute follows the language.
+- The admin shell uses `next-intl` in cookie mode: no URL prefix, an
+  `NEXT_LOCALE` cookie, and Arabic as the default. The root document stays
+  Arabic for the landing page; the admin layout applies `lang` and `dir` on the
+  client from the active locale. The language switcher writes the cookie and
+  refreshes the server tree, so the current page is kept.
 - The public landing page uses a self-contained typed Arabic/English dictionary
   instead of `next-intl`, so it has no runtime i18n dependency. Both languages
-  live in one module and cannot drift into partial translations.
-- Numbers, dates, and currency are formatted per language. Receipts are
+  live in one module and cannot drift into partial translations. The admin shell
+  adopts `next-intl` independently; the two surfaces do not share a catalog.
+- Numbers, dates, and currency are formatted per language through the helpers in
+  `apps/web/src/lib/format.ts` (`ar-LB` / `en-US`, `Asia/Beirut`). Receipts are
   bilingual. Public phone numbers and opening hours use Western digits.
 
 ## 2.5 Schema v6 changes (applied)
