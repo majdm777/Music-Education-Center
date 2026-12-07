@@ -10,7 +10,7 @@ Design and delivery documents for the public **تجاوز / Tajawaz** landing pa
 | Route | `/` (Arabic by default, English toggle) |
 | Primary CTA | `تسجيل الدخول` → `NEXT_PUBLIC_LOGIN_URL`, fallback `/login` |
 | Secondary CTA | `استكشف البرامج` → `#programs` |
-| Related | `../../PRD_Center_Management_System.md`, `../Project_Plan_Center_Management_System.md`, `../project_spec.md` |
+| Related | `../PRD_Center_Management_System.md`, `../Project_Plan_Center_Management_System.md`, `../project_spec.md` |
 
 ## Documents
 

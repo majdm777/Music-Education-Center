@@ -17,6 +17,29 @@ export function Header({ initialOpen = false }: { initialOpen?: boolean }) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const loginUrl = resolveLoginUrl(process.env.NEXT_PUBLIC_LOGIN_URL);
 
+  // Release the drawer when the desktop layout takes over. Otherwise the body
+  // stays scroll-locked behind a drawer that CSS has already hidden.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onBreakpoint = () => {
+      if (desktop.matches) {
+        setOpen(false);
+      }
+    };
+
+    if (desktop.matches) {
+      setOpen(false);
+      return;
+    }
+
+    desktop.addEventListener('change', onBreakpoint);
+    return () => desktop.removeEventListener('change', onBreakpoint);
+  }, [open]);
+
   useEffect(() => {
     if (!open) {
       return;
@@ -65,7 +88,10 @@ export function Header({ initialOpen = false }: { initialOpen?: boolean }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-surface/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/80">
+      {/* A sibling layer carries the blur so the header itself does not create a
+          containing block for the fixed mobile drawer. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-surface/90 backdrop-blur" />
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-sm">

@@ -218,8 +218,9 @@ and the rest of [`Docs/Landing_Page/`](Landing_Page/README.md).
 - Is there no public signup, demo form, or data collection? Enrollment must stay
   by visit or call.
 - Is Arabic the default, with the same-URL English toggle and a persisted choice?
-- Does the header login CTA use `NEXT_PUBLIC_LOGIN_URL` and fall back to `/login`
-  when it is unset or invalid?
+- Does the header login CTA use `NEXT_PUBLIC_LOGIN_URL` when it is set, and fall
+  back to `/login` only when it is unset? An invalid value must fail build
+  validation rather than silently falling back.
 - Does the Google Map load only after a user action? The initial HTML must not
   contain an iframe, and the CSP `frame-src` must be the only relaxation.
 - Do images have recorded provenance, avoid identifiable children, and avoid AI

@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { mapLinkUrl } from '@/content/landing';
 import { resolveLoginUrl } from '@/lib/landing';
 import { cn } from '@/lib/utils';
+import { HoursValue } from './hours';
 import { LanguageToggle, useLanguage } from './language';
 
 export function FinalCta() {
@@ -23,7 +24,7 @@ export function FinalCta() {
         <div className="flex w-full flex-wrap justify-center gap-3 sm:w-auto">
           <a
             href={content.phone.href}
-            aria-label={content.phone.aria}
+            aria-label={`${content.finalCta.call} — ${content.phone.display}`}
             className={cn(
               buttonVariants({ variant: 'outline', size: 'lg' }),
               'min-h-12 w-full border-transparent bg-white text-brand-ink hover:bg-brand-soft sm:w-auto',
@@ -104,7 +105,11 @@ export function Footer() {
               <MapPin aria-hidden="true" className="size-4 text-brand" />
               {content.address}
             </p>
-            {hours ? <p>{hours}</p> : null}
+            {hours ? (
+              <p>
+                <HoursValue value={hours} />
+              </p>
+            ) : null}
           </div>
         </div>
 

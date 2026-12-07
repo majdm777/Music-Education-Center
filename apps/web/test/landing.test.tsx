@@ -213,6 +213,12 @@ describe('login target', () => {
     expect(resolveLoginUrl('javascript:alert(1)')).toBe(DEFAULT_LOGIN_URL);
     expect(resolveLoginUrl('not a url')).toBe(DEFAULT_LOGIN_URL);
   });
+
+  it('canonicalises a single-slash login URL to its parsed form', () => {
+    expect(resolveLoginUrl('https:/portal.example.com/login')).toBe(
+      'https://portal.example.com/login',
+    );
+  });
 });
 
 describe('map URLs', () => {
@@ -220,5 +226,17 @@ describe('map URLs', () => {
     expect(mapEmbedUrl()).toContain('https://www.google.com/maps?q=Chiyeh%2C%20Lebanon');
     expect(mapEmbedUrl()).toContain('output=embed');
     expect(mapLinkUrl()).toContain('https://www.google.com/maps/search/?api=1&query=');
+  });
+});
+
+describe('opening hours', () => {
+  it('isolates the clock range so it stays left-to-right in Arabic', () => {
+    const html = render('ar');
+    expect(html).toContain('<bdi dir="ltr">9:00–21:00</bdi>');
+  });
+
+  it('leaves the English hours readable left-to-right', () => {
+    const html = render('en');
+    expect(html).toContain('<bdi dir="ltr">9:00–21:00</bdi>');
   });
 });

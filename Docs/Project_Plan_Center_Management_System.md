@@ -220,11 +220,11 @@ Still open before deployment:
 | 10 | 10.3 | Period filter and USD/LBP switch with the period-end rate label | 2026-12-17 | 2026-12-17 | 3 | 10.1 | Mirna | Filters |
 | 10 | 10.4 | Reminders panel: outstanding/overdue, low or no sessions | 2026-12-17 | 2026-12-17 | 4 | 7.3, 8.3 | Mirna | Reminders |
 
-### 11. Receipts and export (14h, 17-18 Dec)
+### 11. Receipts and export (14h, PDF spike 8 Dec; receipts and export 17-18 Dec)
 
 | HL # | Item # | Description | Start | End | Effort (h) | Depends on | Engineer | Deliverable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | 11.1 | Day-1 Arabic PDF spike: library, font, RTL shaping, print fallback | 2026-12-17 | 2026-12-17 | 2 | 1.3 | Mirna | PDF decision |
+| 11 | 11.1 | Early Arabic PDF spike: library, font, RTL shaping, print fallback | 2026-12-08 | 2026-12-08 | 2 | 1.3 | Mirna | PDF decision |
 | 11 | 11.2 | PDF receipt (AR/EN), receipt numbering, download | 2026-12-17 | 2026-12-18 | 5 | 8.2 | Mirna | PDF receipts |
 | 11 | 11.3 | Excel export of all business tables (auth secrets excluded), last-export timestamp, 7-day reminder | 2026-12-17 | 2026-12-18 | 5 | 1.2 | Majd | Excel backup |
 | 11 | 11.4 | Export/restore cross-check against a manual calculation | 2026-12-18 | 2026-12-18 | 2 | 11.3 | Majd, Ali | Verified totals |

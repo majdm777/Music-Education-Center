@@ -20,7 +20,9 @@ export function resolveLoginUrl(value: string | undefined): string {
   try {
     const url = new URL(value);
     if (url.protocol === 'http:' || url.protocol === 'https:') {
-      return value;
+      // Return the parser's canonical form so a value such as
+      // `https:/portal.example.com` does not resolve against this origin.
+      return url.href;
     }
   } catch {
     // Fall through to the local stub.

@@ -7,6 +7,7 @@ import type { DetailCopy } from '@/content/landing';
 import { mapEmbedUrl, mapLinkUrl } from '@/content/landing';
 import { cn } from '@/lib/utils';
 import { SectionHeading } from './section-heading';
+import { HoursValue } from './hours';
 import { useLanguage } from './language';
 
 const detailIcons: Record<DetailCopy['id'], LucideIcon> = {
@@ -52,6 +53,10 @@ function MapFacade() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-4 py-3">
+        <span className="flex items-center gap-1.5 text-sm text-ink-muted">
+          <MapPin aria-hidden="true" className="size-4 shrink-0 text-brand" />
+          {content.address}
+        </span>
         <a
           href={mapLinkUrl(content.mapQuery)}
           target="_blank"
@@ -107,6 +112,8 @@ export function Location() {
                       >
                         {content.phone.display}
                       </a>
+                    ) : detail.id === 'hours' ? (
+                      <HoursValue value={detail.value} />
                     ) : (
                       detail.value
                     )}

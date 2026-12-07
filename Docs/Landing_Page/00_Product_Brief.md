@@ -96,7 +96,8 @@ The name is used as a wordmark. The tagline is fixed:
 - Add a public signup, demo booking form, chat widget, popup, or autoplay media.
 - Add a developer credit or portfolio framing.
 - Use AI-generated images. Temporary photos are free-license stock, recorded in
-  `CREDITS.md`, and replaced with real center photos when available.
+  `apps/web/public/images/landing/CREDITS.txt`, and replaced with real center
+  photos when available.
 
 ## 8. Success criteria
 

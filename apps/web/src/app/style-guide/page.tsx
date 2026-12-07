@@ -119,7 +119,11 @@ export default function StyleGuidePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-8">
+    <main
+      lang="en"
+      dir="ltr"
+      className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 lg:px-8"
+    >
       <PageHeader
         eyebrow="Development only"
         title="Base UI kit"

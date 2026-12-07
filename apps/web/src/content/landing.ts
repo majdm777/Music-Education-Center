@@ -290,7 +290,7 @@ const arabic: LandingContent = {
         {
           id: 'agenda',
           name: 'أجندة',
-          description: 'تنظيم الخطة الدراسية ومتابعة أسبوعية لواجبات المدرسة.',
+          description: 'تنظيم الخطة الدراسية ومتابعة لواجبات المدرسة.',
         },
       ],
     },
@@ -377,7 +377,7 @@ const arabic: LandingContent = {
         answer: 'من الاثنين إلى السبت، من 9:00 إلى 21:00. الأحد مغلق.',
       },
       {
-        question: 'أين تقعونه؟',
+        question: 'أين يقع المركز؟',
         answer: 'في شيّاح، لبنان. الخريطة موجودة في قسم الموقع أدناه، ويمكنكم الاتصال قبل الزيارة.',
       },
       {
@@ -541,7 +541,7 @@ const english: LandingContent = {
         {
           id: 'agenda',
           name: 'Agenda',
-          description: 'Study planning and weekly follow-up for school assignments.',
+          description: 'Study planning and follow-up for school assignments.',
         },
       ],
     },

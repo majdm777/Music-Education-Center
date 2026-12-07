@@ -78,7 +78,7 @@ Allowed proof:
 
 | Field | Arabic | English |
 | --- | --- | --- |
-| Title | `تجاوز | تعلّم، أبدع، وتقدّم` | `Tajawaz | Learn, create, and move forward` |
+| Title | `تجاوز \| تعلّم، أبدع، وتقدّم` | `Tajawaz \| Learn, create, and move forward` |
 | Description | `مركز تجاوز في شيّاح: دروس موسيقى ودعم دراسي للأطفال والمراهقين من KG1 حتى Grade 12، مع استشارة أولى مجانية.` | `Tajawaz center in Chiyeh: music lessons and academic support for children and teenagers from KG1 to Grade 12, with a free first consultation.` |
 | OG locale | `ar_LB` | `en_US` |
 
@@ -148,7 +148,7 @@ the translation and for a future `/en` route.
 | `إنكليزي` / `English` | `قراءة وكتابة ومحادثة، حسب مستوى الطالب.` | `Reading, writing, and conversation practice at the student's level.` |
 | `فيزياء` / `Physics` | `الميكانيكا والكهرباء وتدريبات على نمط الامتحانات.` | `Mechanics, electricity, and exam-style practice.` |
 | `كيمياء` / `Chemistry` | `المفاهيم الأساسية والمعادلات والتفكير العلمي.` | `Core concepts, equations, and scientific reasoning.` |
-| `أجندة` / `Agenda` | `تنظيم الخطة الدراسية ومتابعة أسبوعية لواجبات المدرسة.` | `Study planning and weekly follow-up for school assignments.` |
+| `أجندة` / `Agenda` | `تنظيم الخطة الدراسية ومتابعة لواجبات المدرسة.` | `Study planning and follow-up for school assignments.` |
 
 ### 6.6 Why تجاوز
 
@@ -202,7 +202,7 @@ Values: `الثقة` / `Trust`, `التقدّم` / `Progress`, `الاستمرا
 | 4 | `ما البرامج المتاحة؟` | `بيانو، غيتار، وكمان؛ ورياضيات، عربي، إنكليزي، فيزياء، كيمياء، وأجندة.` | `What programs are available?` | `Piano, guitar, and violin; plus math, Arabic, English, physics, chemistry, and Agenda.` |
 | 5 | `هل الدروس فردية أم جماعية؟` | `الاثنان متاحان، حسب المادة وحاجة الطالب.` | `Are lessons one-to-one or in groups?` | `Both are available, depending on the subject and the student's needs.` |
 | 6 | `ما مواعيد الدوام؟` | `من الاثنين إلى السبت، من 9:00 إلى 21:00. الأحد مغلق.` | `What are your hours?` | `Monday to Saturday, 9:00–21:00. Sunday is closed.` |
-| 7 | `أين تقعونه؟` | `في شيّاح، لبنان. الخريطة موجودة في قسم الموقع أدناه، ويمكنكم الاتصال قبل الزيارة.` | `Where are you located?` | `In Chiyeh, Lebanon. The map is in the location section below, and you can call before visiting.` |
+| 7 | `أين يقع المركز؟` | `في شيّاح، لبنان. الخريطة موجودة في قسم الموقع أدناه، ويمكنكم الاتصال قبل الزيارة.` | `Where are you located?` | `In Chiyeh, Lebanon. The map is in the location section below, and you can call before visiting.` |
 | 8 | `هل يمكنني الدفع بالبطاقة؟` | `نعم، نقبل النقد والبطاقة عند الدفع في المركز.` | `Can I pay by card?` | `Yes, we accept cash and card at the center.` |
 
 ### 6.10 Location and contact
