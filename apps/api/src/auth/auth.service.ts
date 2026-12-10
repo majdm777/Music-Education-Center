@@ -17,10 +17,10 @@ import {
 export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 export const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 
-// A real Argon2id hash of a random value. Verifying against it when the email
-// is unknown keeps the response time close to a wrong-password attempt, so the
-// endpoint does not reveal which accounts exist.
-const DUMMY_PASSWORD_HASH =
+// A fixed, public Argon2id hash of a random value. Verifying against it when the
+// email is unknown keeps the response time close to a wrong-password attempt, so
+// the endpoint does not reveal which accounts exist. It is not a credential.
+const UNKNOWN_EMAIL_HASH =
   '$argon2id$v=19$m=19456,t=2,p=1$sE1Hhj1I3EXCEgjPiXg3nA$hyd9Ds36LOoPWovsty8MNKVDPnY9YuzNbxRL4iiqTBc';
 
 const INVALID_CREDENTIALS = 'Invalid email or password.';
@@ -183,6 +183,6 @@ export class AuthService {
   }
 
   private verifyAgainstDummy(password: string): Promise<boolean> {
-    return this.verifyPassword(DUMMY_PASSWORD_HASH, password);
+    return this.verifyPassword(UNKNOWN_EMAIL_HASH, password);
   }
 }
