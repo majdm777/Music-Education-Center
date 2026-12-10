@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/dashboard',
 }));
 
@@ -13,6 +13,14 @@ import { isActivePath } from '@/components/admin/nav';
 import ar from '@/i18n/messages/ar.json';
 import en from '@/i18n/messages/en.json';
 
+const admin = {
+  id: 'admin_1',
+  email: 'admin@example.com',
+  name: 'Center Admin',
+  language: 'AR' as const,
+  twoFactorEnabled: false,
+};
+
 function renderShell(locale: 'ar' | 'en', initialOpen = false) {
   return renderToStaticMarkup(
     <NextIntlClientProvider
@@ -20,7 +28,7 @@ function renderShell(locale: 'ar' | 'en', initialOpen = false) {
       messages={locale === 'ar' ? ar : en}
       timeZone="Asia/Beirut"
     >
-      <AdminShell initialOpen={initialOpen}>
+      <AdminShell admin={admin} initialOpen={initialOpen}>
         <p>content</p>
       </AdminShell>
     </NextIntlClientProvider>,
@@ -60,6 +68,9 @@ describe('admin shell', () => {
     expect(html).not.toContain('role="dialog"');
     expect(html).toContain('<p>content</p>');
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(7);
+    expect(html).toContain('Center Admin');
+    expect(html).toContain('admin@example.com');
+    expect(html).toContain('تسجيل الخروج');
   });
 
   it('renders the English sidebar and language switcher', () => {
@@ -70,6 +81,7 @@ describe('admin shell', () => {
     expect(html).toContain('aria-label="Open menu"');
     expect(html).toContain('aria-label="Switch to Arabic"');
     expect(html).toContain('Soon');
+    expect(html).toContain('Sign out');
   });
 
   it('renders the focus-trapped drawer when opened', () => {

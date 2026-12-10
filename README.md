@@ -22,7 +22,11 @@ invariant, and CI with drift and dependency checks. The UI kit, vendored IBM Ple
 Sans Arabic, and the Arabic-first landing page (PR #7) are also in place. The
 admin shell has a cookie-based Arabic/English `next-intl` foundation, a language
 switcher, `Intl` formatting helpers, and an `(admin)` route group with a
-`/dashboard` placeholder; the landing page keeps its own typed dictionary.
+`/dashboard` placeholder; the landing page keeps its own typed dictionary. Admin
+sign-in is implemented: argon2id passwords, a signed `HttpOnly` session cookie
+with a 30-minute idle window, account lockout after five failed attempts, and a
+guard on every admin route. TOTP setup, recovery codes, and the second login step
+are next.
 
 - **Day 1:** 6 Dec 2026 (landing page and documented design lock)
 - **Feature work:** 7 Dec to 18 Dec 2026 (10 working days)
@@ -47,7 +51,7 @@ cp .env.example .env
 #   JWT_SECRET             openssl rand -base64 48
 #   TOTP_ENCRYPTION_KEY    openssl rand -base64 32
 #   ADMIN_EMAIL, ADMIN_PASSWORD
-#   NEXT_PUBLIC_LOGIN_URL  optional; omit to use the local /login stub
+#   NEXT_PUBLIC_LOGIN_URL  optional; omit to use the local /login page
 
 pnpm install
 pnpm db:up          # starts PostgreSQL and waits for it to be healthy
@@ -61,7 +65,7 @@ pnpm dev            # web on :3000, API on :3001
 Then:
 
 - Landing page: <http://localhost:3000> (Arabic by default, with an English toggle)
-- Login CTA: the local `/login` stub, or `NEXT_PUBLIC_LOGIN_URL` when set
+- Admin sign-in: <http://localhost:3000/login> (use `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`), or `NEXT_PUBLIC_LOGIN_URL` when set
 - UI kit style guide: <http://localhost:3000/style-guide> (development only; other environments return 404 unless `STYLE_GUIDE_ENABLED=true`)
 - API health: <http://localhost:3001/api/health>
 - The style guide includes a health card that fetches `/api/health` through the Next.js rewrite, so a green result proves the browser-to-web-to-API path.
@@ -97,14 +101,19 @@ The seed creates the admin only if it is missing. Re-running it never resets the
 apps/
   web/        Next.js application
     src/
-      app/            routes: / (landing), /login, /style-guide
+      app/            routes: / (landing), /login, /dashboard, /style-guide
       components/
+        admin/        shell, navigation, account panel, language switcher
+        auth/         login form
         landing/      public landing-page sections and client islands
         ui/           CVA-based UI primitives
       content/
         landing.ts    typed Arabic/English landing dictionary
       lib/
+        admin.ts      safe admin fields returned by the session endpoint
+        auth.ts       server-side session lookup for route protection
         landing.ts    language storage and login-URL helpers
+        session-activity.ts  activity threshold for cookie renewal
     public/images/landing/  placeholder photos and CREDITS.txt
   api/        NestJS REST API (owns Prisma)
     prisma/
@@ -113,7 +122,7 @@ apps/
       seed.ts
       verify.ts
 packages/
-  shared/     Zod environment schema and pure domain math
+  shared/     Zod environment schema, pure domain math, shared session constants
 Docs/         Product, plan, architecture, schema and landing-page documents
 ```
 
@@ -131,8 +140,8 @@ Docs/         Product, plan, architecture, schema and landing-page documents
 
 - `pnpm test` runs the unit tests.
 - `pnpm test:coverage` runs the same tests and writes lcov reports for SonarQube Cloud. `packages/shared` and the web UI primitives report coverage; `apps/api` and web route wiring are still analysed for bugs, smells, security, and duplication.
-- Web component tests render to static markup, so they need no browser or jsdom. The landing tests cover the Arabic and English copy, the click-to-load map facade, and the login fallback. The dev-only `/style-guide` route exercises the same primitives visually in both LTR and RTL.
-- `pnpm test:integration` creates or resets a separate `mec_test` database, applies the migrations, and checks every database invariant: CHECKs, partial unique indexes, the composite subject FK, `citext`, RESTRICT deletes, and financial consistency.
+- Most web component tests render to static markup in Node; the login form and logout button run under jsdom so their submit, error, and pending states are covered. The landing tests cover the Arabic and English copy, the click-to-load map facade, and the login CTA. The dev-only `/style-guide` route exercises the same primitives visually in both LTR and RTL.
+- `pnpm test:integration` creates or resets a separate `mec_test` database, applies the migrations, and checks every database invariant: CHECKs, partial unique indexes, the composite subject FK, `citext`, RESTRICT deletes, and financial consistency. It also drives the HTTP auth flow: login, lockout, cookie attributes, session renewal, revocation, and logout.
 - The integration runner refuses any database whose name does not end in `_test`, so it cannot wipe development or production data.
 - `TEST_DATABASE_URL` is optional locally; when omitted, it is derived from `DATABASE_URL` by appending `_test`.
 

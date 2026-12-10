@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { loadApiEnv } from '@mec/shared';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
@@ -13,6 +14,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const httpAdapter = app.getHttpAdapter().getInstance();
 
+  // Session cookies are read by SessionGuard. Integration tests build the app
+  // from AppModule directly, so they register the same parser themselves.
+  app.use(cookieParser());
   // Every request gets a request ID, not only the ones that throw.
   app.use(requestIdMiddleware);
   httpAdapter.disable('x-powered-by');
