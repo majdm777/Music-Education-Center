@@ -20,12 +20,22 @@ export default defineConfig({
       include: [
         'src/components/ui/**/*.tsx',
         'src/components/admin/**/*.{ts,tsx}',
+        'src/components/auth/**/*.tsx',
         'src/components/landing/**/*.tsx',
         'src/content/**/*.ts',
         'src/i18n/**/*.ts',
         'src/lib/**/*.ts',
       ],
-      exclude: ['src/components/ui/index.ts', 'src/lib/use-drawer.ts', 'src/**/*.test.tsx'],
+      exclude: [
+        'src/components/ui/index.ts',
+        'src/components/admin/session-renewal.tsx',
+        'src/lib/admin.ts',
+        // Server-only session helpers: they read Next's request cookie store
+        // and call the API, so they are covered by integration not unit tests.
+        'src/lib/auth.ts',
+        'src/lib/use-drawer.ts',
+        'src/**/*.test.tsx',
+      ],
     },
   },
 });

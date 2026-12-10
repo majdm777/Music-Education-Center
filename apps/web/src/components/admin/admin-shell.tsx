@@ -3,7 +3,9 @@
 import { Menu, Music2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import type { AdminSummary } from '@/lib/admin';
 import { useDrawer } from '@/lib/use-drawer';
+import { AccountPanel } from './account-panel';
 import { LanguageSwitcher } from './language-switcher';
 import { SidebarNav } from './sidebar-nav';
 
@@ -32,9 +34,11 @@ function Brand() {
  */
 export function AdminShell({
   children,
+  admin,
   initialOpen = false,
 }: {
   children: ReactNode;
+  admin: AdminSummary;
   initialOpen?: boolean;
 }) {
   const t = useTranslations('admin');
@@ -42,14 +46,14 @@ export function AdminShell({
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside
-        aria-label={t('nav.label')}
-        className="sticky top-0 hidden h-screen flex-col border-e border-line bg-surface lg:flex"
-      >
+      <aside className="sticky top-0 hidden h-screen flex-col border-e border-line bg-surface lg:flex">
         <div className="border-b border-line p-4">
           <Brand />
         </div>
         <SidebarNav />
+        <div className="border-t border-line p-3">
+          <AccountPanel admin={admin} />
+        </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-col">
@@ -114,7 +118,7 @@ export function AdminShell({
             </div>
             <SidebarNav onNavigate={() => setOpen(false)} />
             <div className="border-t border-line p-4">
-              <LanguageSwitcher className="w-full" />
+              <AccountPanel admin={admin} />
             </div>
           </div>
         </div>

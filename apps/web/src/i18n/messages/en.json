@@ -22,11 +22,31 @@
       "openMenu": "Open menu",
       "closeMenu": "Close menu"
     },
+    "account": {
+      "logout": "Sign out",
+      "logoutError": "Could not sign out. Try again."
+    },
     "language": {
       "english": "English",
       "arabic": "العربية",
       "switchToEnglish": "Switch to English",
       "switchToArabic": "Switch to Arabic"
+    },
+    "login": {
+      "meta": {
+        "title": "Sign in | Tajawaz"
+      },
+      "title": "Sign in",
+      "description": "Enter your admin account details to reach the dashboard.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "invalid": "The email or password is incorrect.",
+      "throttled": "Too many attempts. Wait a moment and try again.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "twoFactor": "This account uses two-factor authentication, which is not enabled yet.",
+      "footnote": "Staff only. Sign-in attempts are recorded."
     },
     "dashboard": {
       "eyebrow": "Overview",

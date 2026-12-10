@@ -199,6 +199,29 @@ flowchart LR
 - **Stateless API.** All state is in Postgres.
 - **Portable by design.** No Vercel-only features, so the same code can move to another host.
 
+### Admin authentication
+
+- **Password step.** `POST /api/auth/login` normalizes the email, verifies the
+  argon2id hash, and returns the safe admin fields. Unknown emails still verify
+  against a dummy hash so the response time does not reveal which accounts
+  exist.
+- **Session.** A signed JWT in the `mec_session` cookie (`HttpOnly`,
+  `SameSite=Lax`, `Secure` over HTTPS, `Path=/`) carries the admin id and the
+  account's `tokenVersion`. The guard checks the version on every request, so a
+  password change or explicit revocation invalidates existing cookies without a
+  session table. The token lives for 30 minutes and is reissued once it is five
+  minutes old, giving an idle timeout; client activity events trigger the
+  renewal check.
+- **Lockout and throttling.** Five failed passwords set `lockedUntil` for 15
+  minutes. Login is additionally throttled to 10 requests per minute per IP.
+  A correct password is refused while the lock is active.
+- **Route protection.** The web layout calls the API's `GET /api/auth/session`
+  through the server-side cookie store and redirects to `/login` when the API
+  rejects the cookie or is unreachable, so every admin page fails closed.
+- **2FA.** Accounts with 2FA enabled receive a five-minute challenge token
+  (`purpose: '2fa'`) instead of a session. TOTP setup, verification, encrypted
+  secrets, and recovery codes land with item 3.2.
+
 ### Public landing page
 
 The landing page is a separate, public surface that shares the web app but not
@@ -213,8 +236,8 @@ the admin session or data.
   language toggle, mobile navigation, FAQ accordion, and map facade. No
   animation library.
 - **Login:** `NEXT_PUBLIC_LOGIN_URL` is validated as an HTTP(S) URL when set;
-  otherwise the CTA points at the minimal `/login` stub. The stub is a public
-  placeholder and does not authenticate anyone.
+  otherwise the CTA points at the `/login` admin sign-in page. The route is
+  public, but a successful sign-in is required to reach any admin page.
 - **Images:** local files under `apps/web/public/images/landing/`, with source
   and licence records in `CREDITS.txt`. No remote image host and no AI images.
 - **Map:** a click-to-load facade. The Google Maps iframe is not requested until
@@ -293,7 +316,7 @@ erDiagram
 
 | Resource | Main endpoints |
 | --- | --- |
-| Auth | `POST /auth/login`, `POST /auth/2fa/verify`, `POST /auth/logout`, `POST /auth/2fa/setup`, `POST /auth/recovery` |
+| Auth | `POST /auth/login`, `GET /auth/session`, `POST /auth/logout`; `2FA/setup`, `2FA/verify`, and `recovery` arrive with item 3.2 |
 | Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `GET /:id/balance` |
 | Teachers, Subjects, Grade levels | `GET`, `POST`, `PATCH /:id` |
 | Enrollments | `GET`, `POST`, `PATCH /:id`, `POST /price-preview` |
