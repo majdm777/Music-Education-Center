@@ -23,6 +23,7 @@ export function ListFilters({
   idPrefix,
   search,
   status,
+  statusName = 'status',
   statusOptions,
   clearHref,
   showClear,
@@ -33,6 +34,8 @@ export function ListFilters({
   idPrefix: string;
   search: string;
   status: string;
+  /** Query parameter that carries the status; the subjects list uses `type`. */
+  statusName?: string;
   statusOptions: readonly ListFilterOption[];
   clearHref: string;
   showClear: boolean;
@@ -55,7 +58,7 @@ export function ListFilters({
       </FormField>
 
       <FormField id={`${idPrefix}-status`} label={labels.status}>
-        <Select name="status" defaultValue={status}>
+        <Select name={statusName} defaultValue={status}>
           {statusOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

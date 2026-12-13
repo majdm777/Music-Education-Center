@@ -37,28 +37,43 @@ export function parseListFilters<Status extends string>(
   params: ListSearchParams,
   statuses: readonly Status[],
   defaultStatus: Status,
+  statusParam = 'status',
 ): ListFilters<Status> {
   const search = parseSearch(params.search);
-  const statusValue = firstValue(params.status);
+  const statusValue = firstValue(params[statusParam]);
   const status = isOneOf(statusValue, statuses) ? statusValue : defaultStatus;
 
   return { search, status, page: parsePage(params.page) };
 }
 
-/** True when the filter differs from the default active-only view. */
-export function hasListFilters(filters: ListFilters): boolean {
-  return filters.search.length > 0 || filters.status !== 'active';
+/** True when the filter differs from the given default view. */
+export function hasListFilters(filters: ListFilters, defaultStatus = 'active'): boolean {
+  return filters.search.length > 0 || filters.status !== defaultStatus;
+}
+
+export interface ListHrefOptions {
+  page?: number;
+  defaultStatus?: string;
+  /** Query parameter that carries the status; the subjects list uses `type`. */
+  statusParam?: string;
 }
 
 /** Builds a list URL that keeps the current filters when moving between pages. */
-export function listHref(path: string, filters: ListFilters, page: number = filters.page): string {
+export function listHref(
+  path: string,
+  filters: ListFilters,
+  options: ListHrefOptions = {},
+): string {
+  const page = options.page ?? filters.page;
+  const defaultStatus = options.defaultStatus ?? 'active';
+  const statusParam = options.statusParam ?? 'status';
   const params = new URLSearchParams();
 
   if (filters.search) {
     params.set('search', filters.search);
   }
-  if (filters.status !== 'active') {
-    params.set('status', filters.status);
+  if (filters.status !== defaultStatus) {
+    params.set(statusParam, filters.status);
   }
   if (page > 1) {
     params.set('page', String(page));

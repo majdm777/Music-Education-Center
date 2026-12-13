@@ -21,7 +21,7 @@ export function hasStudentFilters(filters: StudentFilters): boolean {
 }
 
 export function studentsHref(filters: StudentFilters, page: number = filters.page): string {
-  return listHref('/students', filters, page);
+  return listHref('/students', filters, { page });
 }
 
 export interface StudentFormValues {

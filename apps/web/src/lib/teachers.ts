@@ -21,7 +21,7 @@ export function hasTeacherFilters(filters: TeacherFilters): boolean {
 }
 
 export function teachersHref(filters: TeacherFilters, page: number = filters.page): string {
-  return listHref('/teachers', filters, page);
+  return listHref('/teachers', filters, { page });
 }
 
 export interface TeacherFormValues {
