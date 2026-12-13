@@ -29,7 +29,7 @@ export interface AdminNavItem {
 
 export const adminNavItems: readonly AdminNavItem[] = [
   { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { key: 'students', icon: Users },
+  { key: 'students', href: '/students', icon: Users },
   { key: 'calendar', icon: CalendarDays },
   { key: 'teachers', icon: GraduationCap },
   { key: 'subjects', icon: BookOpen },

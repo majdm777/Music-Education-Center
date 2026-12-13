@@ -4,7 +4,7 @@
 # exists on the base branch.
 
 # Default owner for everything not matched below.
-* @majdm777 @mirnaderbieh @Ali123othman
+* @majdm777 @mirnaderbieh
 
 # Database schema, migrations, seed, and constraint verification.
 /apps/api/prisma/ @majdm777 @mirnaderbieh

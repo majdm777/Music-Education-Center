@@ -7,13 +7,13 @@ This document defines the product: who it is for, what it must do, and how we wi
 | Field | Details |
 | --- | --- |
 | Client | Abdullah Maatouk |
-| Project dates | Day 1: 6 Dec 2026 (landing page). Feature work 7 Dec to 18 Dec 2026 (10 working days), buffer to 23 Dec 2026. Environment setup completed 4-8 Nov 2026. |
-| Document status | `Draft v4, pending sign-off` |
-| Version / date | 4.0 / 6 Dec 2026 |
+| Project dates | Day 1: 6 Dec 2026 (landing page). Feature work 14 Dec 2026 to 8 Jan 2027 (18 working days), buffer to 14 Jan 2027. Environment setup completed 4-8 Nov 2026. |
+| Document status | `Draft v4.1, pending sign-off` |
+| Version / date | 4.1 / 13 Dec 2026 |
 | Product Manager | Mirna Derbieh |
 | Technical Manager / Team Lead | Majd Maatouk |
 | Designers / Engineers | Majd Maatouk, Mirna Derbieh |
-| DevOps | Ali Othman |
+| DevOps | Majd Maatouk (with Team Lead role) |
 | Client stakeholder | Abdullah Maatouk (center owner and admin, sole user, final approver) |
 | Budget | In-house |
 
@@ -243,7 +243,7 @@ The calculated price is saved on the enrollment. Later changes to subject prices
 ### Quality
 
 - Unit tests cover price calculation, discounts, balance, refund caps, session counting and currency conversion.
-- Pull requests need passing checks and one teammate's approval (2 of 3 with the author).
+- Pull requests need passing checks and one teammate's approval (both team members with the author).
 - A feature is done when it passes the Definition of Done in the project plan.
 
 ## 11. Out of scope (v1)
@@ -326,9 +326,9 @@ candidates for later versions.
 | Real center photos (no student faces) | Client | Before launch; CC0 images until then |
 | Real client portal URL for the login CTA | Client / Team | Before launch; `/login` stub until then |
 | Default lesson length per subject and default open hours (data, not code) | Client / Team | Seed and Settings before the client review |
-| Vercel Hobby deployment of NestJS confirmed, or fallback host chosen | Ali | 7 Dec (spike) |
+| Vercel Hobby deployment of NestJS confirmed, or fallback host chosen | Majd | 14 Dec (spike) |
 | Arabic PDF library and font verified | Mirna | 8 Dec |
-| Backup encryption tool and key storage | Ali | Before the backup job is enabled |
+| Backup encryption tool and key storage | Majd | Before the backup job is enabled |
 
 ## 18. Sign-off
 
