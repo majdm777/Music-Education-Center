@@ -63,6 +63,11 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
 
   const { student } = result;
   const locale = await getLocale();
+  const placeholders = [
+    { title: t('profile.enrollmentsTitle'), empty: t('profile.enrollmentsEmpty') },
+    { title: t('profile.sessionsTitle'), empty: t('profile.sessionsEmpty') },
+    { title: t('profile.ledgerTitle'), empty: t('profile.ledgerEmpty') },
+  ];
 
   return (
     <>
@@ -156,30 +161,16 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('profile.enrollmentsTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-ink-muted">{t('profile.enrollmentsEmpty')}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('profile.sessionsTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-ink-muted">{t('profile.sessionsEmpty')}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('profile.ledgerTitle')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-ink-muted">{t('profile.ledgerEmpty')}</p>
-          </CardContent>
-        </Card>
+        {placeholders.map(({ title, empty }) => (
+          <Card key={title}>
+            <CardHeader>
+              <CardTitle>{title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-ink-muted">{empty}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </>
   );
