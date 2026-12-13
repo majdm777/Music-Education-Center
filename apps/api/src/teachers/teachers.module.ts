@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { TeachersController } from './teachers.controller';
+import { TeachersService } from './teachers.service';
+
+@Module({
+  // Reuses the auth module's SessionGuard, which verifies the signed cookie
+  // against the admin account before any teacher data is read or written.
+  imports: [AuthModule],
+  controllers: [TeachersController],
+  providers: [TeachersService],
+})
+export class TeachersModule {}

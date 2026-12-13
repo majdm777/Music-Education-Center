@@ -36,6 +36,7 @@ export default defineConfig({
         // Server-only session helpers: they read Next's request cookie store
         // and call the API, so they are covered by integration not unit tests.
         'src/lib/auth.ts',
+        'src/lib/server-api.ts',
         'src/lib/use-drawer.ts',
         'src/**/*.test.tsx',
       ],

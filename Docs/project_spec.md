@@ -328,7 +328,8 @@ erDiagram
 | --- | --- |
 | Auth | `POST /auth/login`, `GET /auth/session`, `POST /auth/logout`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable`, `POST /auth/2fa/verify`, `POST /auth/recovery` |
 | Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `POST /:id/restore`, `GET /:id/balance` |
-| Teachers, Subjects, Grade levels | `GET`, `POST`, `PATCH /:id` |
+| Teachers | `GET /teachers?search=&status=`, `POST`, `GET /:id`, `PATCH /:id` |
+| Subjects, Grade levels | `GET`, `POST`, `PATCH /:id` |
 | Enrollments | `GET`, `POST`, `PATCH /:id`, `POST /price-preview` |
 | Sessions | `GET /sessions?from=&to=`, `POST` (with repeat), `PATCH /:id?scope=one\|following`, `DELETE /:id?scope=one\|following` |
 | Charges | `GET /charges/proposal?month=`, `POST /charges/confirm` |

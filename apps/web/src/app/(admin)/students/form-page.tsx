@@ -1,9 +1,7 @@
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { StudentSummary } from '@mec/shared';
+import { FormPageHeader } from '@/components/admin/form-page-header';
 import { StudentForm } from '@/components/admin/student-form';
-import { PageHeader, buttonVariants } from '@/components/ui';
 
 interface StudentFormPageProps {
   mode: 'create' | 'edit';
@@ -51,16 +49,12 @@ export async function StudentFormPage({
 
   return (
     <>
-      <PageHeader
+      <FormPageHeader
         eyebrow={eyebrow}
         title={title}
         description={description}
-        actions={
-          <Link href={backHref} className={buttonVariants({ variant: 'outline' })}>
-            <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-            {t('profile.back')}
-          </Link>
-        }
+        backHref={backHref}
+        backLabel={t('profile.back')}
       />
       <StudentForm mode={mode} student={student} labels={labels} />
     </>

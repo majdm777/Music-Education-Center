@@ -31,7 +31,7 @@ export const adminNavItems: readonly AdminNavItem[] = [
   { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
   { key: 'students', href: '/students', icon: Users },
   { key: 'calendar', icon: CalendarDays },
-  { key: 'teachers', icon: GraduationCap },
+  { key: 'teachers', href: '/teachers', icon: GraduationCap },
   { key: 'subjects', icon: BookOpen },
   { key: 'payments', icon: CreditCard },
   { key: 'expenses', icon: Wallet },
