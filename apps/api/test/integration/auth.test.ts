@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { Algorithm, hash } from '@node-rs/argon2';
 import { Language } from '@prisma/client';
 import cookieParser from 'cookie-parser';
+import { authenticator } from 'otplib';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module';
 import { SESSION_COOKIE, SESSION_PURPOSE, TWO_FACTOR_PURPOSE } from '../../src/auth/session';
@@ -299,3 +300,166 @@ describe('logout', () => {
     expect(cookie).toContain('HttpOnly');
   });
 });
+
+describe('two-factor', () => {
+  interface SetupBody {
+    secret: string;
+    otpauthUrl: string;
+  }
+
+  async function signedInCookie(): Promise<string> {
+    const response = await login({ email: ADMIN_EMAIL, password: PASSWORD });
+    return cookieFrom(response);
+  }
+
+  async function startSetup(cookie: string): Promise<SetupBody> {
+    const response = await request('/auth/2fa/setup', { method: 'POST', cookie });
+    expect(response.status).toBe(200);
+    return (await response.json()) as SetupBody;
+  }
+
+  async function enabledAccount(cookie: string) {
+    const setup = await startSetup(cookie);
+    const enable = await request('/auth/2fa/enable', {
+      method: 'POST',
+      cookie,
+      body: { code: authenticator.generate(setup.secret) },
+    });
+    expect(enable.status).toBe(200);
+    const body = (await enable.json()) as {
+      admin: { twoFactorEnabled: boolean };
+      recoveryCodes: string[];
+    };
+    return { ...setup, ...body };
+  }
+
+  async function challenge(): Promise<string> {
+    const response = await login({ email: ADMIN_EMAIL, password: PASSWORD });
+    const body = (await response.json()) as { twoFactorRequired?: boolean; challengeToken: string };
+    expect(body.twoFactorRequired).toBe(true);
+    return body.challengeToken;
+  }
+
+  it('sets up and enables 2FA, then signs in with a code', async () => {
+    await createAdmin();
+    const cookie = await signedInCookie();
+
+    const setup = await startSetup(cookie);
+    expect(setup.secret).toMatch(/^[A-Z2-7]+$/);
+    expect(setup.otpauthUrl).toContain('otpauth://totp/');
+
+    const enable = await request('/auth/2fa/enable', {
+      method: 'POST',
+      cookie,
+      body: { code: authenticator.generate(setup.secret) },
+    });
+    const enabled = (await enable.json()) as {
+      admin: { twoFactorEnabled: boolean };
+      recoveryCodes: string[];
+    };
+
+    expect(enable.status).toBe(200);
+    expect(enabled.admin.twoFactorEnabled).toBe(true);
+    expect(enabled.recoveryCodes).toHaveLength(10);
+
+    // Enabling does not revoke the session that performed it.
+    const session = await request('/auth/session', { cookie });
+    expect(session.status).toBe(200);
+
+    const challengeToken = await challenge();
+    const verify = await request('/auth/2fa/verify', {
+      method: 'POST',
+      body: { challengeToken, code: authenticator.generate(setup.secret) },
+    });
+
+    expect(verify.status).toBe(200);
+    const secondCookie = cookieFrom(verify);
+    const protectedResponse = await request('/auth/session', { cookie: secondCookie });
+    expect(protectedResponse.status).toBe(200);
+
+    const stored = await prisma.adminUser.findUniqueOrThrow({ where: { email: ADMIN_EMAIL } });
+    expect(stored.totpSecretEncrypted).not.toBe(setup.secret);
+    expect(stored.recoveryCodeHashes).toHaveLength(10);
+    expect(stored.recoveryCodeHashes).not.toContain(enabled.recoveryCodes[0]);
+  });
+
+  it('requires a session to start setup', async () => {
+    const response = await request('/auth/2fa/setup', { method: 'POST' });
+
+    expect(response.status).toBe(401);
+  });
+
+  it('rejects a wrong code at the second step without issuing a cookie', async () => {
+    await createAdmin();
+    const cookie = await signedInCookie();
+    const { secret } = await enabledAccount(cookie);
+    const challengeToken = await challenge();
+
+    const response = await request('/auth/2fa/verify', {
+      method: 'POST',
+      body: { challengeToken, code: wrongTotp(secret) },
+    });
+
+    expect(response.status).toBe(401);
+    expect(setCookieHeader(response)).not.toContain(SESSION_COOKIE);
+  });
+
+  it('accepts a recovery code once and reports the remainder', async () => {
+    await createAdmin();
+    const cookie = await signedInCookie();
+    const { recoveryCodes } = await enabledAccount(cookie);
+    const code = recoveryCodes[0] ?? '';
+
+    const firstChallenge = await challenge();
+    const first = await request('/auth/recovery', {
+      method: 'POST',
+      body: { challengeToken: firstChallenge, code },
+    });
+    expect(first.status).toBe(200);
+    const firstBody = (await first.json()) as { remainingRecoveryCodes: number };
+    expect(firstBody.remainingRecoveryCodes).toBe(9);
+    expect(cookieFrom(first)).toContain(`${SESSION_COOKIE}=`);
+
+    const secondChallenge = await challenge();
+    const second = await request('/auth/recovery', {
+      method: 'POST',
+      body: { challengeToken: secondChallenge, code },
+    });
+    expect(second.status).toBe(401);
+  });
+
+  it('disables 2FA after re-checking the password', async () => {
+    await createAdmin();
+    const cookie = await signedInCookie();
+    await enabledAccount(cookie);
+
+    const wrong = await request('/auth/2fa/disable', {
+      method: 'POST',
+      cookie,
+      body: { password: 'not-the-password' },
+    });
+    expect(wrong.status).toBe(401);
+
+    const disable = await request('/auth/2fa/disable', {
+      method: 'POST',
+      cookie,
+      body: { password: PASSWORD },
+    });
+    expect(disable.status).toBe(200);
+
+    const stored = await prisma.adminUser.findUniqueOrThrow({ where: { email: ADMIN_EMAIL } });
+    expect(stored.twoFactorEnabled).toBe(false);
+    expect(stored.totpSecretEncrypted).toBeNull();
+    expect(stored.recoveryCodeHashes).toEqual([]);
+
+    // Password alone signs in again.
+    const direct = await login({ email: ADMIN_EMAIL, password: PASSWORD });
+    expect(direct.status).toBe(200);
+    expect(cookieFrom(direct)).toContain(`${SESSION_COOKIE}=`);
+  });
+});
+
+/** A six-digit value that is not the current code for this secret. */
+function wrongTotp(secret: string): string {
+  return authenticator.generate(secret) === '000000' ? '111111' : '000000';
+}

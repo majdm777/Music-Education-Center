@@ -212,15 +212,25 @@ flowchart LR
   session table. The token lives for 30 minutes and is reissued once it is five
   minutes old, giving an idle timeout; client activity events trigger the
   renewal check.
-- **Lockout and throttling.** Five failed passwords set `lockedUntil` for 15
-  minutes. Login is additionally throttled to 10 requests per minute per IP.
-  A correct password is refused while the lock is active.
+- **Lockout and throttling.** Five failed passwords or second-factor codes set
+  `lockedUntil` for 15 minutes. Login and the second step are additionally
+  throttled to 10 requests per minute per IP. A correct password is refused while
+  the lock is active.
 - **Route protection.** The web layout calls the API's `GET /api/auth/session`
   through the server-side cookie store and redirects to `/login` when the API
   rejects the cookie or is unreachable, so every admin page fails closed.
-- **2FA.** Accounts with 2FA enabled receive a five-minute challenge token
-  (`purpose: '2fa'`) instead of a session. TOTP setup, verification, encrypted
-  secrets, and recovery codes land with item 3.2.
+- **2FA.** Admins enrol from `/security`. `POST /api/auth/2fa/setup` stores a
+  fresh TOTP secret encrypted with AES-256-GCM (`v1:iv|tag|ciphertext`, 32-byte
+  key from `TOTP_ENCRYPTION_KEY`) and returns the `otpauth://` URI.
+  `POST /api/auth/2fa/enable` confirms a live code, turns 2FA on, and returns ten
+  single-use recovery codes exactly once; only argon2id hashes are stored.
+  Accounts with 2FA enabled receive a five-minute challenge token
+  (`purpose: '2fa'`) from the password step instead of a session. They then
+  exchange it at `POST /api/auth/2fa/verify` for a session, or use
+  `POST /api/auth/recovery` with one recovery code. `POST /api/auth/2fa/disable`
+  requires the password again. Verification accepts a one-step clock window.
+  Recovery codes are normalized (case, spaces, dashes), matched by index, and
+  removed in the same update that records the sign-in.
 
 ### Public landing page
 
@@ -316,7 +326,7 @@ erDiagram
 
 | Resource | Main endpoints |
 | --- | --- |
-| Auth | `POST /auth/login`, `GET /auth/session`, `POST /auth/logout`; `2FA/setup`, `2FA/verify`, and `recovery` arrive with item 3.2 |
+| Auth | `POST /auth/login`, `GET /auth/session`, `POST /auth/logout`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable`, `POST /auth/2fa/verify`, `POST /auth/recovery` |
 | Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `GET /:id/balance` |
 | Teachers, Subjects, Grade levels | `GET`, `POST`, `PATCH /:id` |
 | Enrollments | `GET`, `POST`, `PATCH /:id`, `POST /price-preview` |

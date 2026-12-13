@@ -1,13 +1,22 @@
-import { HttpException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Algorithm, hash } from '@node-rs/argon2';
 import { Language, type AdminUser } from '@prisma/client';
+import { authenticator } from 'otplib';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../prisma/prisma.service';
 import { MAX_FAILED_LOGIN_ATTEMPTS, AuthService } from './auth.service';
 import { JWT_AUDIENCE, JWT_ISSUER, SESSION_PURPOSE, TWO_FACTOR_PURPOSE } from './session';
+import { createTotpSecret, encryptTotpSecret } from './two-factor';
 
 const PASSWORD = 'correct horse battery staple';
+// Stable 32-byte key for the AES-GCM tests; production reads TOTP_ENCRYPTION_KEY.
+const ENCRYPTION_KEY = Buffer.alloc(32, 7);
 const JWT_OPTIONS = {
   secret: 'test-secret-that-is-at-least-32-characters',
   signOptions: {
@@ -53,6 +62,15 @@ function createAdmin(overrides: Partial<AdminUser> = {}): AdminUser {
   };
 }
 
+function expectSetSize(values: string[]): number {
+  return new Set(values).size;
+}
+
+/** A six-digit value that is not the current code for this secret. */
+function wrongTotp(secret: string): string {
+  return authenticator.generate(secret) === '000000' ? '111111' : '000000';
+}
+
 function createPrisma(initial: AdminUser) {
   let stored = { ...initial };
 
@@ -86,7 +104,7 @@ describe('AuthService.login', () => {
 
   function serviceFor(admin: AdminUser) {
     const { prisma, current } = createPrisma(admin);
-    const service = new AuthService(prisma as unknown as PrismaService, jwt);
+    const service = new AuthService(prisma as unknown as PrismaService, jwt, ENCRYPTION_KEY);
     return { service, current, prisma };
   }
 
@@ -194,7 +212,8 @@ describe('AuthService.login', () => {
     }
     const payload = await jwt.verifyAsync<{ purpose: string }>(result.challengeToken);
     expect(payload.purpose).toBe(TWO_FACTOR_PURPOSE);
-    expect(current().failedLoginAttempts).toBe(0);
+    // The counter survives the password step so a bad second factor counts.
+    expect(current().failedLoginAttempts).toBe(2);
   });
 });
 
@@ -218,7 +237,7 @@ describe('AuthService.authenticateToken', () => {
         update: vi.fn(),
       },
     };
-    return new AuthService(prisma as unknown as PrismaService, jwt);
+    return new AuthService(prisma as unknown as PrismaService, jwt, ENCRYPTION_KEY);
   }
 
   it('accepts a session token and reports that a fresh one needs no renewal', async () => {
@@ -288,5 +307,203 @@ describe('AuthService.authenticateToken', () => {
     await expect(serviceFor(null).authenticateToken(token)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+});
+
+describe('AuthService two-factor', () => {
+  let passwordHash: string;
+  let jwt: JwtService;
+
+  beforeAll(async () => {
+    passwordHash = await hash(PASSWORD, { algorithm: Algorithm.Argon2id });
+  });
+
+  beforeEach(() => {
+    jwt = new JwtService(JWT_OPTIONS);
+  });
+
+  function serviceFor(admin: AdminUser = createAdmin({ passwordHash })) {
+    const context = createPrisma(admin);
+    const service = new AuthService(
+      context.prisma as unknown as PrismaService,
+      jwt,
+      ENCRYPTION_KEY,
+    );
+    return { service, ...context };
+  }
+
+  async function enabledAccount() {
+    const context = serviceFor();
+    const setup = await context.service.startTwoFactorSetup(context.current());
+    const enabled = await context.service.enableTwoFactor(
+      context.current(),
+      authenticator.generate(setup.secret),
+    );
+    return { ...context, secret: setup.secret, recoveryCodes: enabled.recoveryCodes };
+  }
+
+  it('stores an encrypted pending secret and returns the enrolment URI', async () => {
+    const { service, current } = serviceFor();
+
+    const result = await service.startTwoFactorSetup(current());
+
+    expect(result.secret).toMatch(/^[A-Z2-7]+$/);
+    expect(result.otpauthUrl).toContain('otpauth://totp/');
+    expect(current().totpSecretEncrypted).toBeTruthy();
+    expect(current().totpSecretEncrypted).not.toBe(result.secret);
+    expect(current().twoFactorEnabled).toBe(false);
+  });
+
+  it('refuses to restart setup once 2FA is enabled', async () => {
+    const { service } = await enabledAccount();
+
+    await expect(
+      service.startTwoFactorSetup(createAdmin({ twoFactorEnabled: true })),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('enables 2FA and stores only hashes of the recovery codes', async () => {
+    const { current, recoveryCodes } = await enabledAccount();
+
+    expect(recoveryCodes).toHaveLength(10);
+    expect(expectSetSize(recoveryCodes)).toBe(10);
+    expect(current().twoFactorEnabled).toBe(true);
+    expect(current().recoveryCodeHashes).toHaveLength(10);
+    for (const code of recoveryCodes) {
+      expect(current().recoveryCodeHashes).not.toContain(code);
+    }
+  });
+
+  it('rejects a wrong code while enabling and leaves 2FA off', async () => {
+    const { service, current } = serviceFor();
+    const setup = await service.startTwoFactorSetup(current());
+
+    await expect(
+      service.enableTwoFactor(current(), wrongTotp(setup.secret)),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(current().twoFactorEnabled).toBe(false);
+  });
+
+  it('asks the admin to restart when there is no pending secret', async () => {
+    const { service, current } = serviceFor();
+
+    await expect(service.enableTwoFactor(current(), '123456')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('completes the second step with a current code', async () => {
+    const { service, secret } = await enabledAccount();
+    const login = await service.login('admin@example.com', PASSWORD);
+    if (login.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+
+    const result = await service.completeTwoFactor(
+      login.challengeToken,
+      authenticator.generate(secret),
+    );
+
+    expect(result.admin.email).toBe('admin@example.com');
+    const payload = await jwt.verifyAsync<{ purpose: string }>(result.token);
+    expect(payload.purpose).toBe(SESSION_PURPOSE);
+  });
+
+  it('counts a wrong second factor and locks on the last try', async () => {
+    const secret = createTotpSecret();
+    const admin = createAdmin({
+      passwordHash,
+      twoFactorEnabled: true,
+      totpSecretEncrypted: encryptTotpSecret(secret, ENCRYPTION_KEY),
+      failedLoginAttempts: MAX_FAILED_LOGIN_ATTEMPTS - 1,
+    });
+    const { service, current } = serviceFor(admin);
+    const login = await service.login('admin@example.com', PASSWORD);
+    if (login.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+
+    const error: unknown = await service
+      .completeTwoFactor(login.challengeToken, wrongTotp(secret))
+      .catch((cause: unknown) => cause);
+
+    expect(error).toBeInstanceOf(HttpException);
+    expect((error as HttpException).getStatus()).toBe(429);
+    expect(current().lockedUntil?.getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it('rejects a challenge after the account token version changes', async () => {
+    const { service, secret } = await enabledAccount();
+    const login = await service.login('admin@example.com', PASSWORD);
+    if (login.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+
+    const revoked = serviceFor({
+      ...createAdmin({ passwordHash }),
+      totpSecretEncrypted: encryptTotpSecret(secret, ENCRYPTION_KEY),
+      twoFactorEnabled: true,
+      tokenVersion: 1,
+    });
+
+    await expect(
+      revoked.service.completeTwoFactor(login.challengeToken, authenticator.generate(secret)),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('uses a recovery code once and reports how many remain', async () => {
+    const { service, current, recoveryCodes } = await enabledAccount();
+    const code = recoveryCodes[0] ?? '';
+    const login = await service.login('admin@example.com', PASSWORD);
+    if (login.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+
+    const first = await service.completeRecovery(login.challengeToken, code);
+
+    expect(first.remainingRecoveryCodes).toBe(9);
+    expect(current().recoveryCodeHashes).toHaveLength(9);
+
+    const secondLogin = await service.login('admin@example.com', PASSWORD);
+    if (secondLogin.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+    await expect(service.completeRecovery(secondLogin.challengeToken, code)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it('rejects a recovery attempt when no codes are stored', async () => {
+    const secret = createTotpSecret();
+    const { service } = serviceFor(
+      createAdmin({
+        passwordHash,
+        twoFactorEnabled: true,
+        totpSecretEncrypted: encryptTotpSecret(secret, ENCRYPTION_KEY),
+        recoveryCodeHashes: [],
+      }),
+    );
+    const login = await service.login('admin@example.com', PASSWORD);
+    if (login.status !== 'two_factor_required') {
+      throw new Error('expected a 2FA challenge');
+    }
+
+    await expect(
+      service.completeRecovery(login.challengeToken, 'ABCDE-FGHJK'),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('disables 2FA only after the password is re-checked', async () => {
+    const { service, current } = await enabledAccount();
+
+    await expect(service.disableTwoFactor(current().id, 'wrong password')).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+
+    const admin = await service.disableTwoFactor(current().id, PASSWORD);
+
+    expect(admin.twoFactorEnabled).toBe(false);
+    expect(current().totpSecretEncrypted).toBeNull();
+    expect(current().recoveryCodeHashes).toEqual([]);
   });
 });

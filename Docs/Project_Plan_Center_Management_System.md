@@ -72,7 +72,7 @@ branch. The landing page is the only public route in this phase.
 | Local database | PostgreSQL 17 in Docker (`mec`), plus an isolated `mec_test` that the integration runner creates and resets |
 | Schema | v6 with 43 `CHECK` constraints, partial unique indexes, a composite `(subjectId, type)` foreign key, `citext` email, `timestamptz` instants, and RESTRICT teacher deletes |
 | Migrations | Two committed migrations; `pnpm db:verify` checks names and definitions, `pnpm db:drift` compares the database with `schema.prisma` |
-| Tests | 34 shared unit tests, 98 web unit tests, 24 API unit tests, and 110 API integration tests that exercise every database invariant and the HTTP auth flow against `mec_test` |
+| Tests | 34 shared unit tests, 109 web unit tests, 44 API unit tests, and 115 API integration tests that exercise every database invariant and the HTTP auth flow against `mec_test` |
 | CI | Format, lint, type check, unit tests, production dependency audit, build, and a PostgreSQL job that migrates, verifies, seeds, and runs the integration suite |
 | Runtime | Startup environment validation with production guards, Helmet, global throttling, strict input whitelisting, request IDs, non-leaking errors, and hardened web headers |
 | Onboarding | README covers a fresh clone, `db:up`, `db:deploy`, `db:verify`, `db:drift`, `db:seed`, tests, and the two-database layout |
@@ -82,12 +82,12 @@ branch. The landing page is the only public route in this phase.
 | Admin i18n foundation | `next-intl` in cookie mode (no URL prefix), AR/EN admin catalogs, language switcher, document `lang`/`dir` sync, `Intl` helpers, and an `(admin)` route group with `/dashboard` |
 | Admin shell | Full-height sidebar from `lg`, focus-trapped drawer below it, planned-module navigation, and the RTL/375px checklist in `Docs/Admin_Shell.md` |
 | Admin sign-in | Argon2id login, signed `HttpOnly` session cookie with 30-minute idle renewal, `tokenVersion` revocation, five-attempt lockout, login throttling, guarded `(admin)` routes, a real `/login` page, account panel, and sign-out |
+| Admin 2FA | TOTP enrolment on `/security`, AES-256-GCM-encrypted secrets, ten single-use argon2id-hashed recovery codes, a second login step, recovery sign-in, and password-confirmed disable |
 
 Still open before deployment:
 
 - Hosting is undecided. The Vercel/NestJS spike on 7 Dec decides between Vercel and the container-host fallback.
 - Neon staging and production branches, secrets, backups, and monitoring belong to item 2.
-- TOTP setup, TOTP verification, and recovery codes are not implemented yet; item 3.2 covers them.
 - The repository is public and `main` is unprotected. Majd must make it private and protect `main` before real data exists.
 
 ---

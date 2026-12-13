@@ -70,6 +70,8 @@ describe('admin shell', () => {
     expect(html.match(/aria-disabled="true"/g)).toHaveLength(7);
     expect(html).toContain('Center Admin');
     expect(html).toContain('admin@example.com');
+    expect(html).toContain('href="/security"');
+    expect(html).toContain('الأمان');
     expect(html).toContain('تسجيل الخروج');
   });
 
@@ -81,6 +83,8 @@ describe('admin shell', () => {
     expect(html).toContain('aria-label="Open menu"');
     expect(html).toContain('aria-label="Switch to Arabic"');
     expect(html).toContain('Soon');
+    expect(html).toContain('href="/security"');
+    expect(html).toContain('Security');
     expect(html).toContain('Sign out');
   });
 

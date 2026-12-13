@@ -5,6 +5,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JWT_AUDIENCE, JWT_ISSUER, SESSION_TTL_SECONDS } from './session';
 import { SessionGuard } from './session.guard';
+import { TOTP_ENCRYPTION_KEY } from './two-factor';
 
 @Module({
   imports: [
@@ -29,7 +30,16 @@ import { SessionGuard } from './session.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, SessionGuard],
+  providers: [
+    AuthService,
+    SessionGuard,
+    {
+      provide: TOTP_ENCRYPTION_KEY,
+      // Decoded once at startup; the environment schema already checked that it
+      // is exactly 32 bytes of base64.
+      useFactory: () => Buffer.from(loadApiEnv().TOTP_ENCRYPTION_KEY, 'base64'),
+    },
+  ],
   exports: [AuthService, SessionGuard],
 })
 export class AuthModule {}

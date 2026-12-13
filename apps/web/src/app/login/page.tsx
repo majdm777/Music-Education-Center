@@ -50,7 +50,19 @@ export default async function LoginPage() {
             invalid: t('invalid'),
             throttled: t('throttled'),
             network: t('network'),
-            twoFactor: t('twoFactor'),
+            twoFactorTitle: t('twoFactorTitle'),
+            twoFactorDescription: t('twoFactorDescription'),
+            code: t('code'),
+            verify: t('verify'),
+            verifying: t('verifying'),
+            invalidCode: t('invalidCode'),
+            recoveryTitle: t('recoveryTitle'),
+            recoveryDescription: t('recoveryDescription'),
+            recoveryCode: t('recoveryCode'),
+            recoverySubmit: t('recoverySubmit'),
+            invalidRecovery: t('invalidRecovery'),
+            useRecovery: t('useRecovery'),
+            useTotp: t('useTotp'),
           }}
         />
 
