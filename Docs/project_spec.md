@@ -1,8 +1,8 @@
 # Project Spec: Music & Education Center Management System
 
-**Version:** 1.1 (landing page and 6 Dec 2026 baseline)  **Date:** 6 Dec 2026
+**Version:** 1.2 (13 Dec 2026 re-baseline)  **Date:** 13 Dec 2026
 **Client:** Abdullah Maatouk  **Team Lead:** Majd Maatouk
-**Team:** Majd Maatouk, Mirna Derbieh (design and engineering), Ali Othman (DevOps)
+**Team:** Majd Maatouk (Team Lead, design, engineering, DevOps), Mirna Derbieh (Product Manager, design, engineering, QA and handover)
 **Related documents:** `PRD_Center_Management_System.md`, `Project_Plan_Center_Management_System.md`, `schema.md` (v6, including the SQL constraints Prisma cannot express)
 
 This spec says **what we are building and how we are building it**. The PRD holds the requirement list and acceptance criteria. This document explains the purpose, the rules, and the technical design behind them.
@@ -149,7 +149,7 @@ collection. See the PRD stretch goals for the next-version list.
 | Dates and time zone | `date-fns` + `date-fns-tz` (Asia/Beirut) | |
 | Money | Prisma `Decimal` and `decimal.js` | Never floats |
 | Testing | Vitest (shared unit tests, API database integration tests, and static landing-page renders), Playwright (planned) | |
-| Monitoring | Sentry free tier, free uptime checker | Ali confirms current limits |
+| Monitoring | Sentry free tier, free uptime checker | Majd confirms current limits |
 
 ## 2.2 Engineering Requirements
 
@@ -158,7 +158,7 @@ collection. See the PRD stretch goals for the next-version list.
 - Passwords hashed with argon2id. Login rate limiting and temporary lockout after repeated failures.
 - TOTP two-factor authentication is mandatory. 10 recovery codes, stored hashed. The TOTP secret is encrypted at rest.
 - Session expires after 30 minutes of inactivity.
-- No public sign-up. The admin account is created by a seed script. A forgotten password is reset by Ali with a documented script.
+- No public sign-up. The admin account is created by a seed script. A forgotten password is reset by the Team Lead with a documented script.
 - All input validated on the server with strict whitelisting. Prisma queries are parameterized.
 - Environment variables are validated at startup. Production refuses placeholders, non-HTTPS origins, and missing secrets instead of starting in a degraded state.
 - Unexpected errors are logged server-side and returned without a stack trace; every response carries a request ID.
@@ -178,7 +178,7 @@ collection. See the PRD stretch goals for the next-version list.
 
 **Quality**
 - Unit tests for price calculation, discounts, balance, session counting, and currency conversion.
-- Pull requests need passing checks and one teammate's approval. With the author, that makes 2 of 3 team members approving.
+- Pull requests need passing checks and one teammate's approval. With the author, that makes both team members approving.
 - A feature is done when it passes the Definition of Done in the project plan.
 
 ## 2.3 Architecture
@@ -327,7 +327,7 @@ erDiagram
 | Resource | Main endpoints |
 | --- | --- |
 | Auth | `POST /auth/login`, `GET /auth/session`, `POST /auth/logout`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable`, `POST /auth/2fa/verify`, `POST /auth/recovery` |
-| Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `GET /:id/balance` |
+| Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `POST /:id/restore`, `GET /:id/balance` |
 | Teachers, Subjects, Grade levels | `GET`, `POST`, `PATCH /:id` |
 | Enrollments | `GET`, `POST`, `PATCH /:id`, `POST /price-preview` |
 | Sessions | `GET /sessions?from=&to=`, `POST` (with repeat), `PATCH /:id?scope=one\|following`, `DELETE /:id?scope=one\|following` |
@@ -396,14 +396,14 @@ All of these are implemented in `schema.md`. That document is the single source 
 
 | Risk | Mitigation |
 | --- | --- |
-| Development effort at capacity for two developers | Build in priority order, flag slips by day 5, use buffer days, Ali supports QA |
+| Development effort at capacity for two developers | Build in priority order, flag slips by day 5, use buffer days, Mirna owns QA and test data |
 | Own authentication adds about 6 hours of work | Planned in the updated project plan. Use proven libraries, no custom cryptography |
 | Free-tier cold starts (database and functions) | Health check pings, retry on first connection, design screens for a slow first load |
 | Arabic text in PDFs | Day-1 test of the chosen library with the chosen font, with a print-to-PDF fallback |
 | Month and time-zone mistakes in session counts | Calculate in Asia/Beirut, unit-test month boundaries |
 | Balance and currency errors | Unit tests and a manual cross-check against a spreadsheet before launch |
 | Backups not restorable | Restore test before launch and regularly after |
-| 2FA lockout of the only admin | Recovery codes and Ali's documented reset script |
+| 2FA lockout of the only admin | Recovery codes and the Team Lead's documented reset script |
 | Landing page publishes placeholder contact details or unverified claims | Track every placeholder in the landing-page README and copy guide; replace before launch; no invented proof; review the no-hype checklist |
 | Map embed weakens the CSP or adds a third-party request | Click-to-load facade; `frame-src` limited to Google Maps; no iframe before user action |
 
@@ -412,7 +412,7 @@ All of these are implemented in `schema.md`. That document is the single source 
 Vercel's free Hobby plan is for non-commercial use and allows one team member, so running a business on it is outside its terms and could lead to suspension. The client has chosen to proceed on the free plan.
 
 - Keep the app portable and keep backups outside Vercel (R2).
-- Ali verifies early that NestJS deploys and runs on Vercel, and how a three-person team deploys on a one-member plan.
+- Majd verifies early that NestJS deploys and runs on Vercel, and how a two-person team deploys on a one-member plan.
 - **Triggers to move:** a warning or suspension from Vercel, hitting a free-tier limit, or the center starting to depend on the system daily. Then upgrade to Pro or change host.
 
 ## 2.8 Decisions Log
@@ -433,9 +433,11 @@ Vercel's free Hobby plan is for non-commercial use and allows one team member, s
 | Charge uniqueness | Partial unique index over non-voided charges, so a voided charge can be re-issued |
 | Database checks | Partial index, CHECK constraints and the receipt sequence live in the migration SQL (see `schema.md`) |
 | Roles | Mirna Derbieh is Product Manager; Majd Maatouk is Team Lead |
+| DevOps | Majd Maatouk owns infrastructure, deployment and the production release |
+| QA and handover | Mirna Derbieh owns the test script, realistic test data and handover documentation |
 | Working copy | WSL ext4 (`~/projects/...`), not `/mnt/c`, to avoid the 9p filesystem penalty |
 | Repo | One repo, Next.js and NestJS, pnpm workspaces |
-| Release approval | Pull request with one teammate approval (2 of 3 with the author) |
+| Release approval | Pull request with one teammate approval (both team members with the author) |
 | Team Lead | Majd Maatouk |
 | Landing page identity | Center-branded for تجاوز, Arabic-first, full English toggle. No developer credit |
 | Landing page scope | Informational only: no prices, signup, form, analytics, or data collection |
@@ -445,7 +447,7 @@ Vercel's free Hobby plan is for non-commercial use and allows one team member, s
 
 ## 2.9 Open Items
 
-- Ali: day-1 spike to confirm Vercel Hobby deployment for NestJS and for three contributors; confirm Sentry and uptime-monitor free limits; choose the encryption tool and key storage for backups.
+- Majd: day-1 spike to confirm Vercel Hobby deployment for NestJS and for two contributors; confirm Sentry and uptime-monitor free limits; choose the encryption tool and key storage for backups.
 - Mirna: Arabic PDF test (library and font) on day 1; FullCalendar RTL check.
 - Team: default lesson lengths per subject (Subject data) and default open hours (Settings), entered before the client review.
 - Product Manager: Mirna Derbieh (confirmed 4 Nov 2026).

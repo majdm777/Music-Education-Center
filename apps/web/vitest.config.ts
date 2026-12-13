@@ -13,6 +13,9 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // jsdom interaction tests and the font/layout checks can exceed the 5s
+    // default when coverage instrumentation runs them in parallel.
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
