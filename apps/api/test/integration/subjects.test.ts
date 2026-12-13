@@ -1,7 +1,7 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Algorithm, hash } from '@node-rs/argon2';
-import { Language } from '@prisma/client';
+import { ClassFormat, Language, Prisma } from '@prisma/client';
 import cookieParser from 'cookie-parser';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module';
@@ -111,6 +111,25 @@ async function createSubject(
   return data.subject;
 }
 
+/** Creates a valid music enrollment so the subject can no longer change type. */
+async function enrollStudent(subjectId: string): Promise<void> {
+  const student = await prisma.student.create({ data: { fullName: 'Enrolled Student' } });
+  const teacher = await prisma.teacher.create({ data: { fullName: 'Enrolled Teacher' } });
+
+  await prisma.enrollment.create({
+    data: {
+      type: 'MUSIC',
+      studentId: student.id,
+      subjectId,
+      teacherId: teacher.id,
+      format: ClassFormat.GROUP,
+      startDate: new Date('2026-12-01'),
+      sessionsPerMonth: 4,
+      monthlyPrice: new Prisma.Decimal('40.00'),
+    },
+  });
+}
+
 beforeAll(async () => {
   passwordHash = await hash(PASSWORD, { algorithm: Algorithm.Argon2id });
 
@@ -136,8 +155,11 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  // No enrollments reference these subjects in this suite.
+  // Enrollments restrict a subject delete, and the type-change tests add them.
+  await prisma.enrollment.deleteMany();
   await prisma.subject.deleteMany();
+  await prisma.student.deleteMany();
+  await prisma.teacher.deleteMany();
   await prisma.adminUser.deleteMany();
 });
 
@@ -294,6 +316,24 @@ describe('creating a subject', () => {
 
     expect(response.status).toBe(409);
   });
+
+  it('rejects a case-insensitive duplicate that bypasses the service pre-check', async () => {
+    const cookie = await signIn();
+    await createSubject(cookie, { name: 'Piano' });
+
+    // The database index is the atomic rule; the service check only adds a
+    // friendlier message before the write.
+    await expect(
+      prisma.subject.create({
+        data: {
+          name: 'piano',
+          type: 'MUSIC',
+          groupPrice: new Prisma.Decimal(0),
+          oneOnOnePrice: new Prisma.Decimal(0),
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2002' });
+  });
 });
 
 describe('listing and searching subjects', () => {
@@ -385,6 +425,59 @@ describe('reading and updating a subject', () => {
 
     expect(patched.subject.type).toBe('EDUCATION');
     expect(patched.subject.monthlySessions).toBeNull();
+  });
+
+  it('refuses a type change when the subject already has enrollments', async () => {
+    const cookie = await signIn();
+    const subject = await createSubject(cookie, { monthlySessions: 4 });
+    await enrollStudent(subject.id);
+
+    const patch = await request(`/subjects/${subject.id}`, {
+      method: 'PATCH',
+      cookie,
+      body: { type: 'EDUCATION' },
+    });
+    const body = (await patch.json()) as { code?: string };
+    const read = (await (
+      await request(`/subjects/${subject.id}`, { cookie })
+    ).json()) as SubjectBody;
+
+    expect(patch.status).toBe(409);
+    expect(body.code).toBe('SUBJECT_TYPE_LOCKED');
+    // The rollback keeps the price book and the enrollment untouched.
+    expect(read.subject.type).toBe('MUSIC');
+    expect(read.subject.monthlySessions).toBe(4);
+  });
+
+  it('rejects null for non-nullable fields but clears nullable ones', async () => {
+    const cookie = await signIn();
+    const subject = await createSubject(cookie, { monthlySessions: 4 });
+
+    const nullPrice = await request('/subjects', {
+      method: 'POST',
+      cookie,
+      body: { name: 'Violin', type: 'MUSIC', groupPrice: null, oneOnOnePrice: 60 },
+    });
+    const nullName = await request(`/subjects/${subject.id}`, {
+      method: 'PATCH',
+      cookie,
+      body: { name: null },
+    });
+    const nullActive = await request(`/subjects/${subject.id}`, {
+      method: 'PATCH',
+      cookie,
+      body: { isActive: null },
+    });
+    const nullMinutes = await request(`/subjects/${subject.id}`, {
+      method: 'PATCH',
+      cookie,
+      body: { groupMinutes: null },
+    });
+
+    expect(nullPrice.status).toBe(400);
+    expect(nullName.status).toBe(400);
+    expect(nullActive.status).toBe(400);
+    expect(nullMinutes.status).toBe(200);
   });
 
   it('rejects a price update below the stored group price', async () => {

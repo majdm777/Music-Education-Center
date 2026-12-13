@@ -302,7 +302,8 @@
         "invalid": "Some details are not valid. Check the form and try again.",
         "conflict": "A subject with this name already exists for this type.",
         "error": "Could not save the subject. Try again.",
-        "network": "Could not reach the server. Check your connection and try again."
+        "network": "Could not reach the server. Check your connection and try again.",
+        "typeLocked": "This subject has enrollments and cannot change type. Create a new subject instead."
       }
     },
     "dashboard": {

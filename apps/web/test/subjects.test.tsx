@@ -90,6 +90,7 @@ const formLabels = {
   cancel: 'Cancel',
   invalid: 'Some details are not valid.',
   conflict: 'A subject with this name already exists.',
+  typeLocked: 'This subject has enrollments and cannot change type.',
   error: 'Could not save the subject.',
   network: 'Could not reach the server.',
 };
@@ -299,6 +300,10 @@ describe('subject form', () => {
       'MUSIC',
     );
     expect(container.querySelector('input[name="monthlySessions"]')).toBeTruthy();
+    // A music subject may have no default allowance, so the field is optional.
+    expect(container.querySelector('input[name="monthlySessions"]')?.hasAttribute('required')).toBe(
+      false,
+    );
     expect(container.querySelector('input[name="groupPrice"]')?.getAttribute('dir')).toBe('ltr');
     expect(container.querySelector('input[name="isActive"]')?.hasAttribute('checked')).toBe(true);
     expect(screen.getByRole('button', { name: formLabels.save })).toBeDefined();
@@ -311,6 +316,17 @@ describe('subject form', () => {
     fireEvent.change(screen.getByLabelText(/^type/i), { target: { value: 'EDUCATION' } });
 
     expect(container.querySelector('input[name="monthlySessions"]')).toBeNull();
+  });
+
+  it('keeps an edited session allowance across type changes', () => {
+    const { container } = render(<SubjectForm mode="edit" subject={PIANO} labels={formLabels} />);
+
+    fireEvent.change(screen.getByLabelText(/sessions per month/i), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText(/^type/i), { target: { value: 'EDUCATION' } });
+    expect(container.querySelector('input[name="monthlySessions"]')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText(/^type/i), { target: { value: 'MUSIC' } });
+    expect(screen.getByLabelText(/sessions per month/i)).toHaveProperty('value', '8');
   });
 
   it('fills the edit form from the subject record', () => {
@@ -386,6 +402,38 @@ describe('subject form', () => {
     fireEvent.submit(screen.getByRole('button', { name: formLabels.save }).closest('form')!);
 
     expect((await screen.findByRole('alert')).textContent).toContain(formLabels.conflict);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('saves a music subject that has no session allowance', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ subject: { ...PIANO, monthlySessions: null } }));
+
+    render(
+      <SubjectForm mode="edit" subject={{ ...PIANO, monthlySessions: null }} labels={formLabels} />,
+    );
+    fireEvent.submit(screen.getByRole('button', { name: formLabels.save }).closest('form')!);
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/subjects'));
+    const body = JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string) as Record<
+      string,
+      unknown
+    >;
+    expect(body).toMatchObject({ type: 'MUSIC', monthlySessions: null });
+  });
+
+  it('explains why a type change is locked', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { message: 'A subject with enrollments cannot change type.', code: 'SUBJECT_TYPE_LOCKED' },
+        409,
+      ),
+    );
+
+    render(<SubjectForm mode="edit" subject={PIANO} labels={formLabels} />);
+    fireEvent.change(screen.getByLabelText(/^type/i), { target: { value: 'EDUCATION' } });
+    fireEvent.submit(screen.getByRole('button', { name: formLabels.save }).closest('form')!);
+
+    expect((await screen.findByRole('alert')).textContent).toContain(formLabels.typeLocked);
     expect(push).not.toHaveBeenCalled();
   });
 

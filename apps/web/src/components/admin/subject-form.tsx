@@ -26,6 +26,7 @@ export interface SubjectFormLabels {
   cancel: string;
   invalid: string;
   conflict: string;
+  typeLocked: string;
   error: string;
   network: string;
 }
@@ -43,6 +44,11 @@ export function SubjectForm({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [type, setType] = useState<SubjectType>(subject?.type ?? 'MUSIC');
+  // Kept in state so an edited allowance survives switching to education and
+  // back, instead of remounting with the stored value.
+  const [monthlySessions, setMonthlySessions] = useState(
+    subject?.monthlySessions != null ? String(subject.monthlySessions) : '',
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,7 +58,7 @@ export function SubjectForm({
       type,
       groupPrice: String(formData.get('groupPrice') ?? ''),
       oneOnOnePrice: String(formData.get('oneOnOnePrice') ?? ''),
-      monthlySessions: String(formData.get('monthlySessions') ?? ''),
+      monthlySessions,
       groupMinutes: String(formData.get('groupMinutes') ?? ''),
       oneOnOneMinutes: String(formData.get('oneOnOneMinutes') ?? ''),
       isActive: formData.get('isActive') === 'on',
@@ -78,7 +84,8 @@ export function SubjectForm({
 
       if (!response.ok) {
         if (response.status === 409) {
-          setError(labels.conflict);
+          const body = (await response.json().catch(() => null)) as { code?: string } | null;
+          setError(body?.code === 'SUBJECT_TYPE_LOCKED' ? labels.typeLocked : labels.conflict);
         } else {
           setError(response.status === 400 ? labels.invalid : labels.error);
         }
@@ -151,7 +158,6 @@ export function SubjectForm({
             id="subject-monthlySessions"
             label={labels.monthlySessions}
             hint={labels.monthlySessionsHint}
-            required
           >
             <Input
               name="monthlySessions"
@@ -160,9 +166,9 @@ export function SubjectForm({
               max="60"
               step="1"
               inputMode="numeric"
-              defaultValue={subject?.monthlySessions ?? ''}
+              value={monthlySessions}
+              onChange={(event) => setMonthlySessions(event.target.value)}
               dir="ltr"
-              required
             />
           </FormField>
         ) : null}

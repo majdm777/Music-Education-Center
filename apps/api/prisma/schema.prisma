@@ -134,6 +134,9 @@ model Subject {
 
   @@unique([id, type]) // lets Enrollment carry a composite FK on (subjectId, type)
   @@unique([name, type])
+  // Case-insensitive name/type uniqueness is the Subject_name_type_ci_key
+  // expression index from the 20261215000000 migration; Prisma cannot declare
+  // an index on lower(name) in the schema.
   @@index([type, isActive])
 }
 

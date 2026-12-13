@@ -25,14 +25,26 @@ function createSubject(overrides: Partial<Subject> = {}): Subject {
 
 function createPrisma() {
   const prisma = {
-    $transaction: vi.fn(async (operations: Promise<unknown>[]) => Promise.all(operations)),
+    // The list uses the array form; the update path uses the callback form.
+    $transaction: vi.fn(async (arg: unknown) => {
+      if (typeof arg === 'function') {
+        return (arg as (tx: typeof prisma) => Promise<unknown>)(prisma);
+      }
+      return Promise.all(arg as Promise<unknown>[]);
+    }),
+    // Row lock at the start of an update.
+    $queryRaw: vi.fn(async (_query?: unknown) => [{ id: 'subject_1' }]),
     subject: {
       count: vi.fn(async () => 1),
       findMany: vi.fn(async () => [createSubject()]),
       findUnique: vi.fn(async (_args: unknown): Promise<Subject | null> => createSubject()),
+      findUniqueOrThrow: vi.fn(async (_args: unknown): Promise<Subject> => createSubject()),
       findFirst: vi.fn(async (_args: unknown): Promise<{ id: string } | null> => null),
       create: vi.fn(async () => createSubject()),
       update: vi.fn(async () => createSubject()),
+    },
+    enrollment: {
+      count: vi.fn(async () => 0),
     },
   };
 
@@ -201,6 +213,25 @@ describe('SubjectsService.create', () => {
     ).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.subject.create).not.toHaveBeenCalled();
   });
+
+  it('maps a unique violation from a racing create to a conflict', async () => {
+    const prisma = createPrisma();
+    prisma.subject.create.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('duplicate', {
+        code: 'P2002',
+        clientVersion: 'test',
+      }),
+    );
+
+    await expect(
+      createService(prisma).create({
+        name: 'Piano',
+        type: 'MUSIC',
+        groupPrice: 40,
+        oneOnOnePrice: 60,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
+  });
 });
 
 describe('SubjectsService.update', () => {
@@ -235,10 +266,39 @@ describe('SubjectsService.update', () => {
   it('clears the session allowance when a subject becomes education', async () => {
     await createService(prisma).update('subject_1', { type: 'EDUCATION' });
 
+    expect(prisma.enrollment.count).toHaveBeenCalledWith({ where: { subjectId: 'subject_1' } });
     expect(prisma.subject.update).toHaveBeenCalledWith({
       where: { id: 'subject_1' },
       data: { type: 'EDUCATION', monthlySessions: null },
     });
+  });
+
+  it('refuses a type change when the subject already has enrollments', async () => {
+    prisma.enrollment.count.mockResolvedValueOnce(2);
+
+    await expect(
+      createService(prisma).update('subject_1', { type: 'EDUCATION' }),
+    ).rejects.toMatchObject({ response: { code: 'SUBJECT_TYPE_LOCKED' } });
+    expect(prisma.subject.update).not.toHaveBeenCalled();
+  });
+
+  it('skips the enrollment check when the type is unchanged', async () => {
+    await createService(prisma).update('subject_1', { groupPrice: 45 });
+
+    expect(prisma.enrollment.count).not.toHaveBeenCalled();
+  });
+
+  it('maps a unique violation on write to a conflict', async () => {
+    prisma.subject.update.mockRejectedValueOnce(
+      new Prisma.PrismaClientKnownRequestError('duplicate', {
+        code: 'P2002',
+        clientVersion: 'test',
+      }),
+    );
+
+    await expect(
+      createService(prisma).update('subject_1', { name: 'Guitar' }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('clears optional values and toggles the active flag', async () => {
@@ -276,7 +336,7 @@ describe('SubjectsService.update', () => {
   });
 
   it('throws when the subject does not exist', async () => {
-    prisma.subject.findUnique.mockResolvedValueOnce(null);
+    prisma.$queryRaw.mockResolvedValueOnce([]);
 
     await expect(
       createService(prisma).update('missing', { isActive: false }),

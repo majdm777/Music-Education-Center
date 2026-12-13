@@ -1,21 +1,23 @@
 import { IsBoolean, IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 import { SUBJECT_FIELD_LIMITS } from '@mec/shared';
+import { IsOptionalField } from '../../common/optional-field.decorator';
 
 /**
  * The optional subject fields shared by the create and update payloads.
- * `name`, `type` and the two prices live on each DTO because only create
- * requires them.
+ * `name` and `type` live on each DTO because only create requires them.
  *
- * `null` clears an optional number; an omitted field stays as is.
+ * The prices and the active flag cannot be null, so they are only skipped when
+ * absent. The session and lesson-minute fields accept `null` to clear them; an
+ * omitted field stays as is.
  */
 export abstract class SubjectFieldsDto {
-  @IsOptional()
+  @IsOptionalField()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(SUBJECT_FIELD_LIMITS.price)
   groupPrice?: number;
 
-  @IsOptional()
+  @IsOptionalField()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(SUBJECT_FIELD_LIMITS.price)
@@ -41,7 +43,7 @@ export abstract class SubjectFieldsDto {
   @Max(SUBJECT_FIELD_LIMITS.lessonMinutes)
   oneOnOneMinutes?: number | null;
 
-  @IsOptional()
+  @IsOptionalField()
   @IsBoolean()
   isActive?: boolean;
 }

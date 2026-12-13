@@ -39,6 +39,19 @@ function toDecimal(value: number): Prisma.Decimal {
   return new Prisma.Decimal(value.toString());
 }
 
+const DUPLICATE_NAME = 'A subject with this name already exists for this type.';
+
+/**
+ * The name check gives a friendly message before writing, but two requests can
+ * still race past it. The database enforces the same rule (including case) with
+ * the `Subject_name_type_ci_key` index, so a unique violation is mapped to 409.
+ */
+function isUniqueViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+}
+
+type SubjectClient = Prisma.TransactionClient | PrismaService;
+
 @Injectable()
 export class SubjectsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -86,71 +99,92 @@ export class SubjectsService {
     const groupPrice = toDecimal(dto.groupPrice);
     const oneOnOnePrice = toDecimal(dto.oneOnOnePrice);
     this.ensurePriceOrder(groupPrice, oneOnOnePrice);
-    await this.ensureNameAvailable(name, dto.type);
+    await this.ensureNameAvailable(this.prisma, name, dto.type);
 
-    const subject = await this.prisma.subject.create({
-      data: {
-        name,
-        type: dto.type,
-        groupPrice,
-        oneOnOnePrice,
-        // The database only accepts a session allowance for music subjects.
-        monthlySessions: dto.type === 'EDUCATION' ? null : (dto.monthlySessions ?? null),
-        groupMinutes: dto.groupMinutes ?? null,
-        oneOnOneMinutes: dto.oneOnOneMinutes ?? null,
-        isActive: dto.isActive ?? true,
-      },
-    });
+    try {
+      const subject = await this.prisma.subject.create({
+        data: {
+          name,
+          type: dto.type,
+          groupPrice,
+          oneOnOnePrice,
+          // The database only accepts a session allowance for music subjects.
+          monthlySessions: dto.type === 'EDUCATION' ? null : (dto.monthlySessions ?? null),
+          groupMinutes: dto.groupMinutes ?? null,
+          oneOnOneMinutes: dto.oneOnOneMinutes ?? null,
+          isActive: dto.isActive ?? true,
+        },
+      });
 
-    return toSubjectSummary(subject);
+      return toSubjectSummary(subject);
+    } catch (error) {
+      throw isUniqueViolation(error) ? new ConflictException(DUPLICATE_NAME) : error;
+    }
   }
 
   async update(id: string, dto: UpdateSubjectDto): Promise<SubjectSummary> {
-    const existing = await this.findOrThrow(id);
-    const name = dto.name !== undefined ? dto.name.trim() : existing.name;
-    const type = dto.type ?? existing.type;
-    const groupPrice =
-      dto.groupPrice !== undefined ? toDecimal(dto.groupPrice) : existing.groupPrice;
-    const oneOnOnePrice =
-      dto.oneOnOnePrice !== undefined ? toDecimal(dto.oneOnOnePrice) : existing.oneOnOnePrice;
-    this.ensurePriceOrder(groupPrice, oneOnOnePrice);
+    return this.prisma.$transaction(async (tx) => {
+      // Lock the row for this write: without it, two partial price updates
+      // would validate against the same stored counterpart and one would hit
+      // the database CHECK constraint instead of a controlled 400.
+      const locked = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "Subject" WHERE "id" = ${id} FOR UPDATE
+      `;
+      if (locked.length === 0) {
+        throw new NotFoundException('Subject not found.');
+      }
 
-    if (name !== existing.name || type !== existing.type) {
-      await this.ensureNameAvailable(name, type, existing.id);
-    }
+      const existing = await tx.subject.findUniqueOrThrow({ where: { id } });
+      const name = dto.name !== undefined ? dto.name.trim() : existing.name;
+      const type = dto.type ?? existing.type;
+      const groupPrice =
+        dto.groupPrice !== undefined ? toDecimal(dto.groupPrice) : existing.groupPrice;
+      const oneOnOnePrice =
+        dto.oneOnOnePrice !== undefined ? toDecimal(dto.oneOnOnePrice) : existing.oneOnOnePrice;
+      this.ensurePriceOrder(groupPrice, oneOnOnePrice);
+      await this.ensureTypeCanChange(tx, existing, type);
 
-    const data: Prisma.SubjectUpdateInput = {};
-    if (dto.name !== undefined) {
-      data.name = name;
-    }
-    if (dto.type !== undefined) {
-      data.type = type;
-    }
-    if (dto.groupPrice !== undefined) {
-      data.groupPrice = groupPrice;
-    }
-    if (dto.oneOnOnePrice !== undefined) {
-      data.oneOnOnePrice = oneOnOnePrice;
-    }
-    if (dto.type !== undefined || dto.monthlySessions !== undefined) {
-      // Moving to education drops the allowance; music keeps its current one
-      // unless the patch sends a new value or clears it.
-      const requested =
-        dto.monthlySessions !== undefined ? dto.monthlySessions : existing.monthlySessions;
-      data.monthlySessions = type === 'EDUCATION' ? null : requested;
-    }
-    if (dto.groupMinutes !== undefined) {
-      data.groupMinutes = dto.groupMinutes;
-    }
-    if (dto.oneOnOneMinutes !== undefined) {
-      data.oneOnOneMinutes = dto.oneOnOneMinutes;
-    }
-    if (dto.isActive !== undefined) {
-      data.isActive = dto.isActive;
-    }
+      if (name !== existing.name || type !== existing.type) {
+        await this.ensureNameAvailable(tx, name, type, existing.id);
+      }
 
-    const subject = await this.prisma.subject.update({ where: { id }, data });
-    return toSubjectSummary(subject);
+      const data: Prisma.SubjectUpdateInput = {};
+      if (dto.name !== undefined) {
+        data.name = name;
+      }
+      if (dto.type !== undefined) {
+        data.type = type;
+      }
+      if (dto.groupPrice !== undefined) {
+        data.groupPrice = groupPrice;
+      }
+      if (dto.oneOnOnePrice !== undefined) {
+        data.oneOnOnePrice = oneOnOnePrice;
+      }
+      if (dto.type !== undefined || dto.monthlySessions !== undefined) {
+        // Moving to education drops the allowance; music keeps its current one
+        // unless the patch sends a new value or clears it.
+        const requested =
+          dto.monthlySessions !== undefined ? dto.monthlySessions : existing.monthlySessions;
+        data.monthlySessions = type === 'EDUCATION' ? null : requested;
+      }
+      if (dto.groupMinutes !== undefined) {
+        data.groupMinutes = dto.groupMinutes;
+      }
+      if (dto.oneOnOneMinutes !== undefined) {
+        data.oneOnOneMinutes = dto.oneOnOneMinutes;
+      }
+      if (dto.isActive !== undefined) {
+        data.isActive = dto.isActive;
+      }
+
+      try {
+        const subject = await tx.subject.update({ where: { id }, data });
+        return toSubjectSummary(subject);
+      } catch (error) {
+        throw isUniqueViolation(error) ? new ConflictException(DUPLICATE_NAME) : error;
+      }
+    });
   }
 
   private async findOrThrow(id: string): Promise<Subject> {
@@ -167,14 +201,39 @@ export class SubjectsService {
     }
   }
 
+  /**
+   * The composite enrollment foreign key copies the subject type into every
+   * enrollment, and a music enrollment cannot become an education one (it has
+   * sessions and no grade). Refuse the change instead of letting the database
+   * reject it.
+   */
+  private async ensureTypeCanChange(
+    client: SubjectClient,
+    existing: Subject,
+    type: Subject['type'],
+  ): Promise<void> {
+    if (type === existing.type) {
+      return;
+    }
+
+    const enrollments = await client.enrollment.count({ where: { subjectId: existing.id } });
+    if (enrollments > 0) {
+      throw new ConflictException({
+        message: 'A subject with enrollments cannot change type. Create a new subject instead.',
+        code: 'SUBJECT_TYPE_LOCKED',
+      });
+    }
+  }
+
   private async ensureNameAvailable(
+    client: SubjectClient,
     name: string,
     type: Subject['type'],
     excludeId?: string,
   ): Promise<void> {
-    // The unique index is case-sensitive, but two prices for "Piano" and
-    // "piano" would confuse the admin, so the check ignores case.
-    const clash = await this.prisma.subject.findFirst({
+    // Two prices for "Piano" and "piano" would confuse the admin, so the check
+    // ignores case. The database index does the same for racing requests.
+    const clash = await client.subject.findFirst({
       where: {
         name: { equals: name, mode: 'insensitive' },
         type,
@@ -183,7 +242,7 @@ export class SubjectsService {
       select: { id: true },
     });
     if (clash) {
-      throw new ConflictException('A subject with this name already exists for this type.');
+      throw new ConflictException(DUPLICATE_NAME);
     }
   }
 }

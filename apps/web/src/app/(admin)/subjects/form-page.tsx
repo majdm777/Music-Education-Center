@@ -37,6 +37,7 @@ async function subjectFormLabels() {
     cancel: t('form.cancel'),
     invalid: t('form.invalid'),
     conflict: t('form.conflict'),
+    typeLocked: t('form.typeLocked'),
     error: t('form.error'),
     network: t('form.network'),
   };

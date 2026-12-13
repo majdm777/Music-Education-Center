@@ -45,7 +45,7 @@ In order of importance, as set by the client:
 | --- | --- |
 | **Students** | Register, search, edit, archive. Name, birth date (or age), phone, parent name and phone, school, notes. Profile shows enrollments, remaining music sessions, balance, and payment history |
 | **Teachers** | Name, phone, pay notes, active status |
-| **Subjects and prices** | One list of instruments and school subjects (agenda included). Each has a type (Music or Education), a monthly group price and a one-on-one price in USD, a default lesson length per format, and for music a default number of sessions per month |
+| **Subjects and prices** | One list of instruments and school subjects (agenda included). Each has a type (Music or Education), a monthly group price and a one-on-one price in USD, a default lesson length per format, and for music a default number of sessions per month. Names are unique per type regardless of case, and a subject with enrollments cannot change type |
 | **Grade levels** | Grades with a price rate (Grade 3 = 1.2) |
 | **Enrollments** | A student joins one subject as Music or Education, with teacher, group or one-on-one, start date, optional discount. The monthly price is calculated and saved. A student can have several enrollments |
 | **Calendar** | Day and week views. Assign a student to a slot with a teacher, date, and time. Lessons can repeat weekly. Group lessons are several students in one slot. Warnings for teacher overlaps and exhausted music sessions |

@@ -188,6 +188,8 @@ model Subject {
 
   @@unique([id, type]) // supports the composite FK from Enrollment
   @@unique([name, type])
+  // Names are unique per type regardless of case, enforced by the
+  // Subject_name_type_ci_key expression index in the 20261215000000 migration.
   @@index([type, isActive])
 }
 
@@ -385,10 +387,11 @@ model AdminUser {
 
 ## 4. SQL appendix
 
-Prisma cannot express partial unique indexes or `CHECK` constraints. Composite keys, `citext`, and `timestamptz` are also written explicitly so the database shape is unambiguous. The SQL lives in two migrations:
+Prisma cannot express partial unique indexes or `CHECK` constraints. Composite keys, `citext`, and `timestamptz` are also written explicitly so the database shape is unambiguous. The SQL lives in three migrations:
 
 - `migrations/20261104000000_init` — tables, base indexes, base checks, the charge index, and the receipt sequence.
 - `migrations/20261106000000_harden_constraints` — `citext`, `timestamptz`, the composite subject FK, stricter unique indexes, and the remaining checks.
+- `migrations/20261215000000_subject_name_ci_unique` — the case-insensitive subject name index.
 
 `pnpm db:verify` checks the names and key definitions. `pnpm db:drift` compares the live database with `prisma/schema.prisma`.
 
@@ -414,6 +417,11 @@ CREATE UNIQUE INDEX "Session_enrollmentId_startsAt_key"
 
 -- Target for the Enrollment -> Subject composite foreign key.
 CREATE UNIQUE INDEX "Subject_id_type_key" ON "Subject" ("id", "type");
+
+-- The price book treats a name as unique per type regardless of case. The
+-- service checks first for a friendly 409; this index holds the rule when two
+-- requests race past that check.
+CREATE UNIQUE INDEX "Subject_name_type_ci_key" ON "Subject" (lower("name"), "type");
 ```
 
 ### 4.2 Composite and foreign keys
