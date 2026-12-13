@@ -15,7 +15,19 @@ const labels = {
   invalid: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
   throttled: 'محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.',
   network: 'تعذّر الاتصال بالخادم.',
-  twoFactor: 'هذا الحساب محمي بالتحقق بخطوتين.',
+  twoFactorTitle: 'التحقق بخطوتين',
+  twoFactorDescription: 'افتح تطبيق المصادقة وأدخل الرمز المكوّن من ستة أرقام.',
+  code: 'رمز المصادقة',
+  verify: 'تحقّق وسجّل الدخول',
+  verifying: 'جارٍ التحقق…',
+  invalidCode: 'هذا الرمز غير صالح.',
+  recoveryTitle: 'استخدام رمز استرداد',
+  recoveryDescription: 'أدخل أحد الرموز التي حفظتها.',
+  recoveryCode: 'رمز الاسترداد',
+  recoverySubmit: 'استخدام رمز الاسترداد',
+  invalidRecovery: 'رمز الاسترداد هذا غير صالح.',
+  useRecovery: 'استخدام رمز استرداد بدلاً من ذلك',
+  useTotp: 'استخدام رمز المصادقة بدلاً من ذلك',
 };
 
 describe('login form', () => {
