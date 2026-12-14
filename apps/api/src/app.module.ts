@@ -2,9 +2,12 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { GradesModule } from './grades/grades.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StudentsModule } from './students/students.module';
+import { SubjectsModule } from './subjects/subjects.module';
+import { TeachersModule } from './teachers/teachers.module';
 
 @Module({
   imports: [
@@ -19,6 +22,9 @@ import { StudentsModule } from './students/students.module';
     HealthModule,
     AuthModule,
     StudentsModule,
+    SubjectsModule,
+    TeachersModule,
+    GradesModule,
   ],
   providers: [
     {

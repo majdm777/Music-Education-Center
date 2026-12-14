@@ -94,9 +94,9 @@ branch. The landing page is the only public route in this phase.
 | Area | Status |
 | --- | --- |
 | Local database | PostgreSQL 17 in Docker (`mec`), plus an isolated `mec_test` that the integration runner creates and resets |
-| Schema | v6 with 43 `CHECK` constraints, partial unique indexes, a composite `(subjectId, type)` foreign key, `citext` email, `timestamptz` instants, and RESTRICT teacher deletes |
-| Migrations | Two committed migrations; `pnpm db:verify` checks names and definitions, `pnpm db:drift` compares the database with `schema.prisma` |
-| Tests | 34 shared unit tests, 132 web unit tests, 62 API unit tests, and 124 API integration tests that exercise every database invariant, the HTTP auth flow, and student CRUD against `mec_test` |
+| Schema | v6 with 43 `CHECK` constraints, partial unique indexes, a composite `(subjectId, type)` foreign key, case-insensitive subject and grade name indexes, `citext` email, `timestamptz` instants, and RESTRICT teacher deletes |
+| Migrations | Four committed migrations; `pnpm db:verify` checks names and definitions, `pnpm db:drift` compares the database with `schema.prisma` |
+| Tests | 34 shared unit tests, 188 web unit tests, 113 API unit tests, and 160 API integration tests that exercise every database invariant, the HTTP auth flow, and student, teacher, subject and grade-level CRUD against `mec_test` |
 | CI | Format, lint, type check, unit tests, production dependency audit, build, and a PostgreSQL job that migrates, verifies, seeds, and runs the integration suite |
 | Runtime | Startup environment validation with production guards, Helmet, global throttling, strict input whitelisting, request IDs, non-leaking errors, and hardened web headers |
 | Onboarding | README covers a fresh clone, `db:up`, `db:deploy`, `db:verify`, `db:drift`, `db:seed`, tests, and the two-database layout |
@@ -108,6 +108,9 @@ branch. The landing page is the only public route in this phase.
 | Admin sign-in | Argon2id login, signed `HttpOnly` session cookie with 30-minute idle renewal, `tokenVersion` revocation, five-attempt lockout, login throttling, guarded `(admin)` routes, a real `/login` page, account panel, and sign-out |
 | Admin 2FA | TOTP enrolment on `/security`, AES-256-GCM-encrypted secrets, ten single-use argon2id-hashed recovery codes, a second login step, recovery sign-in, and password-confirmed disable |
 | Students master data | Guarded list/search/create/edit/archive/restore API with date and text validation; `/students` list with search, status and paging; create and edit forms; profile skeleton for enrollments, sessions and the ledger; AR/EN copy; 18 API unit and 23 web tests |
+| Teachers master data | Guarded list/search/create/edit API with pay notes and an active flag; `/teachers` list with search, status and paging; create and edit forms; AR/EN copy; 13 API unit and 17 web tests |
+| Subjects price book | Guarded list/search/create/edit API with type, group and one-on-one USD prices, music session allowance, per-format lesson minutes and an active flag; `/subjects` list with search, type filter and paging; create and edit forms that hide music fields for education subjects; AR/EN copy; 21 API unit and 21 web tests |
+| Grade levels | Guarded list/search/create/edit API with a rate multiplier, display order, and an active flag; `/subjects/grades` list reached from the price book, with search, status and paging; create and edit forms; AR/EN copy; 17 API unit and 18 web tests |
 
 Still open before deployment:
 

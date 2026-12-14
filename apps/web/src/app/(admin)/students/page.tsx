@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Pagination } from '@/components/admin/pagination';
 import { StudentsFilters } from '@/components/admin/students-filters';
 import { StudentsTable } from '@/components/admin/students-table';
 import { Alert, PageHeader, buttonVariants } from '@/components/ui';
@@ -75,36 +76,14 @@ export default async function StudentsPage({
             }}
           />
 
-          {pages > 1 ? (
-            <nav
-              aria-label={t('pageOf', { page: data.page, pages })}
-              className="flex items-center justify-between gap-3"
-            >
-              {data.page > 1 ? (
-                <Link
-                  href={studentsHref(filters, data.page - 1)}
-                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                >
-                  {t('previous')}
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-sm text-ink-muted">
-                {t('pageOf', { page: data.page, pages })}
-              </span>
-              {data.page < pages ? (
-                <Link
-                  href={studentsHref(filters, data.page + 1)}
-                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                >
-                  {t('next')}
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
+          <Pagination
+            page={data.page}
+            pages={pages}
+            label={t('pageOf', { page: data.page, pages })}
+            previous={t('previous')}
+            next={t('next')}
+            hrefForPage={(page) => studentsHref(filters, page)}
+          />
         </>
       ) : (
         <Alert tone="danger">{t('loadError')}</Alert>

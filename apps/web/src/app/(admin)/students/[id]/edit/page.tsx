@@ -1,8 +1,7 @@
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { Alert, PageHeader, buttonVariants } from '@/components/ui';
+import { FormPageHeader } from '@/components/admin/form-page-header';
+import { Alert } from '@/components/ui';
 import { StudentFormPage } from '../../form-page';
 import { getStudent } from '../../data';
 
@@ -21,16 +20,12 @@ export default async function EditStudentPage({ params }: { params: Promise<{ id
   if (result.status === 'error') {
     return (
       <>
-        <PageHeader
+        <FormPageHeader
           eyebrow={t('form.editEyebrow')}
           title={t('form.editTitle')}
           description={t('profile.loadError')}
-          actions={
-            <Link href="/students" className={buttonVariants({ variant: 'outline' })}>
-              <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
-              {t('profile.back')}
-            </Link>
-          }
+          backHref="/students"
+          backLabel={t('profile.back')}
         />
         <Alert tone="danger">{t('profile.loadError')}</Alert>
       </>

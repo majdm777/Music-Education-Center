@@ -67,7 +67,7 @@ describe('admin shell', () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('role="dialog"');
     expect(html).toContain('<p>content</p>');
-    expect(html.match(/aria-disabled="true"/g)).toHaveLength(6);
+    expect(html.match(/aria-disabled="true"/g)).toHaveLength(4);
     expect(html).toContain('Center Admin');
     expect(html).toContain('admin@example.com');
     expect(html).toContain('href="/security"');

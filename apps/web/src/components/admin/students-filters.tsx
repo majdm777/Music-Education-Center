@@ -1,5 +1,4 @@
-import Link from 'next/link';
-import { Button, FormField, Input, Select } from '@/components/ui';
+import { ListFilters } from '@/components/admin/list-filters';
 import { hasStudentFilters, studentsHref, type StudentFilters } from '@/lib/students';
 
 export interface StudentsFiltersLabels {
@@ -13,10 +12,6 @@ export interface StudentsFiltersLabels {
   clear: string;
 }
 
-/**
- * A plain GET form, so filtering works before hydration and the browser keeps
- * the result in the URL for bookmarking and the back button.
- */
 export function StudentsFilters({
   filters,
   labels,
@@ -25,40 +20,25 @@ export function StudentsFilters({
   labels: StudentsFiltersLabels;
 }) {
   return (
-    <form
+    <ListFilters
       action="/students"
-      method="get"
-      className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end"
-    >
-      <FormField id="student-search" label={labels.search}>
-        <Input
-          name="search"
-          type="search"
-          defaultValue={filters.search}
-          placeholder={labels.searchPlaceholder}
-          autoComplete="off"
-        />
-      </FormField>
-
-      <FormField id="student-status" label={labels.status}>
-        <Select name="status" defaultValue={filters.status}>
-          <option value="active">{labels.statusActive}</option>
-          <option value="archived">{labels.statusArchived}</option>
-          <option value="all">{labels.statusAll}</option>
-        </Select>
-      </FormField>
-
-      <div className="flex items-center gap-2 pb-0.5">
-        <Button type="submit">{labels.filter}</Button>
-        {hasStudentFilters(filters) ? (
-          <Link
-            href={studentsHref({ search: '', status: 'active', page: 1 })}
-            className="inline-flex h-10 items-center rounded-md px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-          >
-            {labels.clear}
-          </Link>
-        ) : null}
-      </div>
-    </form>
+      idPrefix="student"
+      search={filters.search}
+      status={filters.status}
+      statusOptions={[
+        { value: 'active', label: labels.statusActive },
+        { value: 'archived', label: labels.statusArchived },
+        { value: 'all', label: labels.statusAll },
+      ]}
+      clearHref={studentsHref({ search: '', status: 'active', page: 1 })}
+      showClear={hasStudentFilters(filters)}
+      labels={{
+        search: labels.search,
+        searchPlaceholder: labels.searchPlaceholder,
+        status: labels.status,
+        filter: labels.filter,
+        clear: labels.clear,
+      }}
+    />
   );
 }

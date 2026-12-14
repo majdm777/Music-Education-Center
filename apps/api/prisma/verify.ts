@@ -29,6 +29,14 @@ const REQUIRED_INDEXES: IndexRequirement[] = [
     name: 'Subject_id_type_key',
     fragments: ['unique index', '(id, type)'],
   },
+  {
+    name: 'Subject_name_type_ci_key',
+    fragments: ['unique index', '(lower(name), type)'],
+  },
+  {
+    name: 'GradeLevel_name_ci_key',
+    fragments: ['unique index', '(lower(name))'],
+  },
 ];
 
 const FORBIDDEN_INDEXES = ['Session_enrollmentId_startsAt_idx'];
