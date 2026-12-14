@@ -46,7 +46,7 @@ In order of importance, as set by the client:
 | **Students** | Register, search, edit, archive. Name, birth date (or age), phone, parent name and phone, school, notes. Profile shows enrollments, remaining music sessions, balance, and payment history |
 | **Teachers** | Name, phone, pay notes, active status |
 | **Subjects and prices** | One list of instruments and school subjects (agenda included). Each has a type (Music or Education), a monthly group price and a one-on-one price in USD, a default lesson length per format, and for music a default number of sessions per month. Names are unique per type regardless of case, and a subject with enrollments cannot change type |
-| **Grade levels** | Grades with a price rate (Grade 3 = 1.2) |
+| **Grade levels** | Grades with a price rate (Grade 3 = 1.2), a display order, and an active flag. Names are unique regardless of case |
 | **Enrollments** | A student joins one subject as Music or Education, with teacher, group or one-on-one, start date, optional discount. The monthly price is calculated and saved. A student can have several enrollments |
 | **Calendar** | Day and week views. Assign a student to a slot with a teacher, date, and time. Lessons can repeat weekly. Group lessons are several students in one slot. Warnings for teacher overlaps and exhausted music sessions |
 | **Monthly charges** | A button creates the month's charges for active enrollments as a review list. The admin edits or skips, then confirms |
@@ -87,6 +87,8 @@ In order of importance, as set by the client:
 | Discount | Optional percentage or fixed amount on the enrollment, applied every month until changed |
 
 Example: Math, group, 20 USD, Grade 3 (rate 1.2) → **24 USD**. The result is saved on the enrollment, so later price changes never affect existing students.
+
+**Grade levels.** The rate is a multiplier from 0.001 to 100 with at most three decimals, and the display order is 0 to 1000. Names are unique regardless of case. Deactivating a grade keeps it in the records but hides it from new enrollments; existing enrollments keep their saved price.
 
 **Enrollments and charges**
 
@@ -330,7 +332,7 @@ erDiagram
 | Students | `GET /students?search=`, `POST`, `GET /:id`, `PATCH /:id`, `POST /:id/archive`, `POST /:id/restore`, `GET /:id/balance` |
 | Teachers | `GET /teachers?search=&status=`, `POST`, `GET /:id`, `PATCH /:id` |
 | Subjects | `GET /subjects?search=&type=`, `POST`, `GET /:id`, `PATCH /:id` |
-| Grade levels | `GET`, `POST`, `PATCH /:id` |
+| Grade levels | `GET /grades?search=&status=`, `POST`, `GET /:id`, `PATCH /:id` |
 | Enrollments | `GET`, `POST`, `PATCH /:id`, `POST /price-preview` |
 | Sessions | `GET /sessions?from=&to=`, `POST` (with repeat), `PATCH /:id?scope=one\|following`, `DELETE /:id?scope=one\|following` |
 | Charges | `GET /charges/proposal?month=`, `POST /charges/confirm` |

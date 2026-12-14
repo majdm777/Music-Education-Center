@@ -150,6 +150,8 @@ model GradeLevel {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
+  // Names are unique regardless of case, enforced by the
+  // GradeLevel_name_ci_key expression index in the 20261216000000 migration.
   enrollments Enrollment[]
 }
 

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { GraduationCap, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Pagination } from '@/components/admin/pagination';
@@ -29,6 +29,12 @@ export default async function SubjectsPage({
       {t('add')}
     </Link>
   );
+  const gradesAction = (
+    <Link href="/subjects/grades" className={buttonVariants({ variant: 'outline' })}>
+      <GraduationCap aria-hidden="true" className="size-4" />
+      {t('gradesLink')}
+    </Link>
+  );
 
   return (
     <>
@@ -36,7 +42,12 @@ export default async function SubjectsPage({
         eyebrow={t('eyebrow')}
         title={t('title')}
         description={t('description')}
-        actions={addAction}
+        actions={
+          <>
+            {gradesAction}
+            {addAction}
+          </>
+        }
       />
 
       <SubjectsFilters

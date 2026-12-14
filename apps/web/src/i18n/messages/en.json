@@ -304,7 +304,8 @@
         "error": "Could not save the subject. Try again.",
         "network": "Could not reach the server. Check your connection and try again.",
         "typeLocked": "This subject has enrollments and cannot change type. Create a new subject instead."
-      }
+      },
+      "gradesLink": "Grade levels"
     },
     "dashboard": {
       "eyebrow": "Overview",
@@ -312,6 +313,62 @@
       "description": "A summary of center activity. Figures and reminders appear here once the modules are connected.",
       "placeholderTitle": "Dashboard in progress",
       "placeholderBody": "Cards and reminders will be built with the students, enrollments, and payments modules."
+    },
+    "grades": {
+      "eyebrow": "Master data",
+      "title": "Grade levels",
+      "description": "Set the price multiplier and display order for each school grade.",
+      "add": "Add grade",
+      "search": "Search",
+      "searchPlaceholder": "Grade name",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "statusAll": "All",
+      "filter": "Filter",
+      "clear": "Clear",
+      "count": "{total, plural, =0 {No grades} one {# grade} other {# grades}}",
+      "pageOf": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "back": "Subjects and prices",
+      "loadError": "Could not load grade levels. Refresh the page or try again.",
+      "table": {
+        "caption": "Grade levels",
+        "grade": "Grade",
+        "rate": "Rate",
+        "order": "Order",
+        "status": "Status",
+        "active": "Active",
+        "inactive": "Inactive",
+        "edit": "Edit",
+        "emptyTitle": "No grade levels yet",
+        "emptyBody": "Add the first grade to apply education pricing.",
+        "emptyFilteredTitle": "No grade levels match",
+        "emptyFilteredBody": "Try a different name or status."
+      },
+      "form": {
+        "createEyebrow": "New record",
+        "createTitle": "Add grade level",
+        "createDescription": "Enter the grade name, its price multiplier, and its display order.",
+        "editEyebrow": "Grade record",
+        "editTitle": "Edit grade level",
+        "editDescription": "Update the rate or order. Existing enrollments keep their saved price.",
+        "name": "Grade name",
+        "rate": "Rate multiplier",
+        "rateHint": "Multiplies an education subject's price. For example 1.200.",
+        "sortOrder": "Display order",
+        "sortOrderHint": "Lower numbers come first, so KG1 is before Grade 1.",
+        "active": "Active grade",
+        "activeHint": "Inactive grades stay in the records but cannot be chosen for new enrollments.",
+        "save": "Save grade",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "invalid": "Some details are not valid. Check the form and try again.",
+        "conflict": "A grade with this name already exists.",
+        "error": "Could not save the grade. Try again.",
+        "network": "Could not reach the server. Check your connection and try again."
+      }
     }
   }
 }
