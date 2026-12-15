@@ -84,6 +84,11 @@ buffer days are on top.
 The pre-agreed cut list still applies if the schedule slips. No new scope enters
 the plan.
 
+**Ownership update (15 Dec 2026):** Item 2 (DevOps and deployment) moved from
+Majd to Mirna. The high-level table, detailed 2.x rows, and work split below
+reflect this. Repo-owner actions that need Majd's GitHub access (private repo,
+`main` protection) remain called out separately.
+
 ---
 
 ## Foundation, landing page and admin status (13 Dec 2026)
@@ -114,9 +119,9 @@ branch. The landing page is the only public route in this phase.
 
 Still open before deployment:
 
-- Hosting is undecided. The Vercel/NestJS spike on 14 Dec (Majd) decides between Vercel and the container-host fallback.
-- Neon staging and production branches, secrets, backups, and monitoring belong to item 2, owned by Majd.
-- The repository is public and `main` is unprotected. Majd must make it private and protect `main` before real data exists.
+- Hosting is undecided. The Vercel/NestJS spike on 14 Dec (Mirna) decides between Vercel and the container-host fallback.
+- Neon staging and production branches, secrets, backups, and monitoring belong to item 2, owned by Mirna.
+- The repository is public and `main` is unprotected. Majd must make it private and protect `main` before real data exists (repo-owner access).
 
 ---
 
@@ -140,7 +145,7 @@ Still open before deployment:
 | Item | # | Description | Start | End | Original (h) | Revised (h) | Depends on | Owner | Deliverable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Environment and project setup | 1 | WSL repo, monorepo, tooling, Prisma v6, migration, seed, design tokens | 2026-11-04 | 2026-11-08 | 10 | 14 | N/A | Majd, Mirna | Running app with the base schema |
-| DevOps and deployment | 2 | Neon, Vercel, environments, CI/CD, secrets, backups, monitoring, runbook | 2026-12-14 | 2027-01-08 | 40 | 44 | N/A | Majd | Reliable environments and deployments |
+| DevOps and deployment | 2 | Neon, Vercel, environments, CI/CD, secrets, backups, monitoring, runbook | 2026-12-14 | 2027-01-08 | 40 | 44 | N/A | Mirna | Reliable environments and deployments |
 | Login and 2FA | 3 | Admin login, argon2id, TOTP, recovery codes, lockout, session expiry | 2026-12-08 | 2026-12-09 | 8 | 14 | 1 | Majd | Secured admin access |
 | Language, RTL, layout shell | 4 | next-intl, Arabic/English dictionaries, RTL, responsive shell | 2026-12-08 | 2026-12-09 | 14 | 16 | 1 | Mirna | Bilingual, responsive shell |
 | Master data | 5 | Students, teachers, subjects with prices and minutes, grade levels | 2026-12-14 | 2026-12-17 | 14 | 16 | 1, 3, 4 | Mirna | Core records and price book |
@@ -171,15 +176,15 @@ Still open before deployment:
 
 | HL # | Item # | Description | Start | End | Effort (h) | Depends on | Engineer | Deliverable |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 2.1 | Provision Neon (main/dev/staging branches) and Vercel projects | 2026-12-14 | 2026-12-14 | 4 | N/A | Majd | Live database and hosting |
-| 2 | 2.2 | Dev, staging, production environments and secrets matrix | 2026-12-15 | 2026-12-15 | 4 | 2.1 | Majd | Three environments |
-| 2 | 2.3 | CI: lint, typecheck, tests, build on every pull request | 2026-12-16 | 2026-12-17 | 6 | 1.1 | Majd | Automated checks |
-| 2 | 2.4 | CD: automatic staging deploy, controlled production deploy, migrations with a backup first | 2026-12-17 | 2026-12-18 | 6 | 2.3 | Majd | Repeatable deployments |
-| 2 | 2.5 | Daily encrypted `pg_dump` to R2 and a tested restore | 2026-12-21 | 2026-12-22 | 6 | 2.1 | Majd | Verified backups |
-| 2 | 2.6 | HTTPS, security headers, CSP, login rate limiting | 2027-01-04 | 2027-01-04 | 4 | 2.4 | Majd | Hardened deployment |
-| 2 | 2.7 | Monitoring, logs, alerts, free-tier usage watch | 2027-01-05 | 2027-01-05 | 4 | 2.4 | Majd | Monitoring in place |
-| 2 | 2.8 | Production release and deployment runbook | 2027-01-07 | 2027-01-08 | 6 | 2.4, 2.5 | Majd | Live system and runbook |
-| 2 | 2.9 | Vercel/NestJS spike: cached bootstrap handler, Prisma + Neon pooling, cold start, fallback host decision | 2026-12-14 | 2026-12-14 | 4 | 2.1 | Majd | Decision record |
+| 2 | 2.1 | Provision Neon (main/dev/staging branches) and Vercel projects | 2026-12-14 | 2026-12-14 | 4 | N/A | Mirna | Live database and hosting |
+| 2 | 2.2 | Dev, staging, production environments and secrets matrix | 2026-12-15 | 2026-12-15 | 4 | 2.1 | Mirna | Three environments |
+| 2 | 2.3 | CI: lint, typecheck, tests, build on every pull request | 2026-12-16 | 2026-12-17 | 6 | 1.1 | Mirna | Automated checks |
+| 2 | 2.4 | CD: automatic staging deploy, controlled production deploy, migrations with a backup first | 2026-12-17 | 2026-12-18 | 6 | 2.3 | Mirna | Repeatable deployments |
+| 2 | 2.5 | Daily encrypted `pg_dump` to R2 and a tested restore | 2026-12-21 | 2026-12-22 | 6 | 2.1 | Mirna | Verified backups |
+| 2 | 2.6 | HTTPS, security headers, CSP, login rate limiting | 2027-01-04 | 2027-01-04 | 4 | 2.4 | Mirna | Hardened deployment |
+| 2 | 2.7 | Monitoring, logs, alerts, free-tier usage watch | 2027-01-05 | 2027-01-05 | 4 | 2.4 | Mirna | Monitoring in place |
+| 2 | 2.8 | Production release and deployment runbook | 2027-01-07 | 2027-01-08 | 6 | 2.4, 2.5 | Mirna | Live system and runbook |
+| 2 | 2.9 | Vercel/NestJS spike: cached bootstrap handler, Prisma + Neon pooling, cold start, fallback host decision | 2026-12-14 | 2026-12-14 | 4 | 2.1 | Mirna | Decision record |
 
 ### 3. Login and 2FA (14h, 8-9 Dec)
 
@@ -291,8 +296,8 @@ Still open before deployment:
 
 ## Work split
 
-- **Majd:** environment and schema, auth and 2FA, infrastructure and deployment (hosting, environments, CI/CD, backups, security hardening, monitoring, production release, admin reset script), enrollments, session counting, charges, payments/refunds/balance, dashboard calculations, Excel export, and the restore half of the data-safety test.
-- **Mirna:** design tokens, i18n and RTL, shell, students, teachers, subjects, grades, calendar, balance/ledger UI, expenses and exchange rates, dashboard filters and reminders, PDF receipts, the manual test script and realistic test data, RTL and phone walkthroughs, handover documentation, and the figure-check half of the data-safety test.
+- **Majd:** environment and schema, auth and 2FA, enrollments, session counting, charges, payments/refunds/balance, dashboard calculations, Excel export, and the restore half of the data-safety test.
+- **Mirna:** design tokens, i18n and RTL, shell, students, teachers, subjects, grades, infrastructure and deployment (hosting, environments, CI/CD, backups, security hardening, monitoring, production release, admin reset script), calendar, balance/ledger UI, expenses and exchange rates, dashboard filters and reminders, PDF receipts, the manual test script and realistic test data, RTL and phone walkthroughs, handover documentation, and the figure-check half of the data-safety test.
 - **Both:** design and engineering; each reviews the other's pull requests, including finance and RTL work; together they run the acceptance walkthrough.
 
 ---
