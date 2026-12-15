@@ -15,7 +15,15 @@ interface Labels {
   categories: Record<string, string>;
 }
 
-export function ExpensesFilters({ filters, labels }: { filters: ExpenseFilters; labels: Labels }) {
+export function ExpensesFilters({
+  filters,
+  labels,
+  ratePage = 1,
+}: {
+  filters: ExpenseFilters;
+  labels: Labels;
+  ratePage?: number;
+}) {
   const showClear = filters.status !== 'active' || Boolean(filters.category);
   return (
     <form
@@ -23,6 +31,7 @@ export function ExpensesFilters({ filters, labels }: { filters: ExpenseFilters; 
       method="get"
       className="grid gap-3 sm:grid-cols-[12rem_12rem_auto] sm:items-end"
     >
+      {ratePage > 1 ? <input type="hidden" name="ratePage" value={ratePage} /> : null}
       <FormField id="expense-status" label={labels.status}>
         <Select name="status" defaultValue={filters.status}>
           <option value="active">{labels.statusActive}</option>
@@ -46,7 +55,7 @@ export function ExpensesFilters({ filters, labels }: { filters: ExpenseFilters; 
         <Button type="submit">{labels.filter}</Button>
         {showClear ? (
           <Link
-            href={expensesHref({ status: 'active', page: 1 })}
+            href={expensesHref({ status: 'active', page: 1 }, 1, ratePage)}
             className="inline-flex h-10 items-center rounded-md px-3 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             {labels.clear}

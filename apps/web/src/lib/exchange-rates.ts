@@ -1,4 +1,5 @@
 import type { ExchangeRateInput } from '@mec/shared';
+import type { ExpenseFilters } from './expenses';
 
 export interface ExchangeRateFilters {
   page: number;
@@ -17,11 +18,19 @@ export function parseExchangeRateFilters(params: ExchangeRateSearchParams): Exch
   };
 }
 
-export function exchangeRatesHref(page: number): string {
-  if (page <= 1) {
-    return '/expenses';
-  }
-  return `/expenses?ratePage=${page}`;
+export function exchangeRatesHref(
+  ratePage: number,
+  expenseFilters?: Pick<ExpenseFilters, 'status' | 'category' | 'page'>,
+): string {
+  const params = new URLSearchParams();
+  if (expenseFilters?.status && expenseFilters.status !== 'active')
+    params.set('status', expenseFilters.status);
+  if (expenseFilters?.category) params.set('category', expenseFilters.category);
+  if (expenseFilters?.page && expenseFilters.page > 1)
+    params.set('page', String(expenseFilters.page));
+  if (ratePage > 1) params.set('ratePage', String(ratePage));
+  const query = params.toString();
+  return query ? `/expenses?${query}` : '/expenses';
 }
 
 export interface ExchangeRateFormValues {

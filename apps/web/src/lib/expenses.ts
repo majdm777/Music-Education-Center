@@ -33,11 +33,12 @@ export function parseExpenseFilters(params: ExpenseSearchParams): ExpenseFilters
   };
 }
 
-export function expensesHref(filters: ExpenseFilters, page = filters.page): string {
+export function expensesHref(filters: ExpenseFilters, page = filters.page, ratePage = 1): string {
   const params = new URLSearchParams();
   if (filters.status !== 'active') params.set('status', filters.status);
   if (filters.category) params.set('category', filters.category);
   if (page > 1) params.set('page', String(page));
+  if (ratePage > 1) params.set('ratePage', String(ratePage));
   const query = params.toString();
   return query ? `/expenses?${query}` : '/expenses';
 }

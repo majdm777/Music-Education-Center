@@ -42,6 +42,7 @@ export default async function ExpensesPage({
 
         <ExpensesFilters
           filters={expenseFilters}
+          ratePage={rateFilters.page}
           labels={{
             status: tExpenses('filters.status'),
             statusActive: tExpenses('filters.statusActive'),
@@ -177,7 +178,7 @@ export default async function ExpensesPage({
               label={tRates('pageOf', { page: rateData.page, pages: ratePages })}
               previous={tRates('previous')}
               next={tRates('next')}
-              hrefForPage={(page) => exchangeRatesHref(page)}
+              hrefForPage={(page) => exchangeRatesHref(page, expenseFilters)}
             />
           </>
         ) : (
