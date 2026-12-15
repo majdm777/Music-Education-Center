@@ -30,11 +30,11 @@ export interface AdminNavItem {
 export const adminNavItems: readonly AdminNavItem[] = [
   { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
   { key: 'students', href: '/students', icon: Users },
-  { key: 'calendar', icon: CalendarDays },
+  { key: 'calendar', href: '/calendar', icon: CalendarDays },
   { key: 'teachers', href: '/teachers', icon: GraduationCap },
   { key: 'subjects', href: '/subjects', icon: BookOpen },
   { key: 'payments', icon: CreditCard },
-  { key: 'expenses', icon: Wallet },
+  { key: 'expenses', href: '/expenses', icon: Wallet },
   { key: 'settings', icon: Settings },
 ];
 
