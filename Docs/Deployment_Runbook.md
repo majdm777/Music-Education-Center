@@ -92,3 +92,19 @@ Set secrets in Vercel/GitHub environment secrets, never in the repo.
 - Test restore into a scratch database and verify with `pnpm db:verify` and a
   manual figure check.
 - Keep backups outside Vercel/Neon provider-only restore.
+
+## GitHub Actions CD (draft)
+
+Workflows (manual dispatch, require GitHub environment secrets):
+
+- `.github/workflows/deploy-staging.yml` — apply staging migrations, deploy API + web to Vercel preview.
+- `.github/workflows/deploy-production.yml` — requires `DEPLOY` confirmation; apply production migrations, deploy API + web to Vercel production.
+
+Required GitHub secrets (staging/production environments as appropriate):
+
+- `STAGING_DATABASE_URL`, `STAGING_DIRECT_URL`
+- `PROD_DATABASE_URL`, `PROD_DIRECT_URL`
+- `VERCEL_TOKEN`, `VERCEL_ORG_ID`
+- `VERCEL_API_PROJECT_ID`, `VERCEL_WEB_PROJECT_ID`
+
+Validate these workflows against real Vercel projects/secrets before relying on them.
