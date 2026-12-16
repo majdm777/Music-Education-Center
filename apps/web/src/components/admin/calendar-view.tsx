@@ -155,7 +155,7 @@ export function CalendarView({ settings, teachers, locale, labels }: Props) {
               {labels.week}
             </button>
           </div>
-          <div className="min-w-48">
+          <div className="w-full sm:w-auto sm:min-w-48">
             <FormField label={labels.teacher} id="calendar-teacher">
               <Select value={teacherId} onChange={(e) => setTeacherId(e.target.value)}>
                 <option value="">{labels.allTeachers}</option>
@@ -173,7 +173,7 @@ export function CalendarView({ settings, teachers, locale, labels }: Props) {
         {labels.openHours}: {settings.calendar.openTime}–{settings.calendar.closeTime}
       </p>
       <div className="overflow-x-auto rounded-card border border-line bg-white">
-        <div className={cn('min-w-[640px]', mode === 'day' && 'min-w-[320px]')}>
+        <div className={cn('min-w-[640px]', mode === 'day' && 'min-w-[280px]')}>
           <div
             className={cn(
               'grid border-b border-line bg-surface-muted',
