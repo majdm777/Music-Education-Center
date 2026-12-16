@@ -369,6 +369,126 @@
         "error": "Could not save the grade. Try again.",
         "network": "Could not reach the server. Check your connection and try again."
       }
+    },
+    "exchangeRates": {
+      "eyebrow": "Finance",
+      "title": "Exchange rates",
+      "description": "Set the USD to LBP rate used for payments and expenses. Past records keep their own rate.",
+      "add": "Add rate",
+      "count": "{total, plural, one {# rate} other {# rates}}",
+      "loadError": "Couldn't load exchange rates. Refresh to try again.",
+      "pageOf": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "table": {
+        "caption": "Exchange rates",
+        "date": "Effective date",
+        "rate": "LBP per USD",
+        "updated": "Updated",
+        "edit": "Edit",
+        "emptyTitle": "No exchange rates yet",
+        "emptyBody": "Add the first rate so payments and expenses can store an LBP value."
+      },
+      "form": {
+        "createTitle": "Add exchange rate",
+        "editTitle": "Edit exchange rate",
+        "effectiveDate": "Effective date",
+        "lbpPerUsd": "LBP per USD",
+        "save": "Save rate",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "createSuccess": "Exchange rate saved.",
+        "updateSuccess": "Exchange rate updated.",
+        "saveError": "Couldn't save the exchange rate. Try again.",
+        "duplicateDate": "An exchange rate already exists for this date.",
+        "invalidDate": "Enter a real effective date."
+      }
+    },
+    "expenses": {
+      "eyebrow": "Finance",
+      "title": "Expenses",
+      "description": "Record center costs and keep a clear USD value for every entry.",
+      "add": "Add expense",
+      "count": "{total, plural, one {# expense} other {# expenses}}",
+      "loadError": "Couldn't load expenses. Refresh to try again.",
+      "pageOf": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "filters": {
+        "status": "Status",
+        "statusActive": "Active",
+        "statusVoided": "Voided",
+        "statusAll": "All",
+        "category": "Category",
+        "categoryAll": "All categories",
+        "filter": "Filter",
+        "clear": "Clear"
+      },
+      "table": {
+        "caption": "Expenses",
+        "date": "Date",
+        "category": "Category",
+        "description": "Description",
+        "amount": "Amount",
+        "usd": "USD value",
+        "teacher": "Teacher",
+        "status": "Status",
+        "active": "Active",
+        "voided": "Voided",
+        "edit": "Edit",
+        "void": "Void",
+        "voidConfirm": "Void this expense?",
+        "emptyTitle": "No expenses yet",
+        "emptyBody": "Add the first expense to track costs."
+      },
+      "form": {
+        "createTitle": "Add expense",
+        "editTitle": "Edit expense",
+        "category": "Category",
+        "description": "Description",
+        "date": "Date",
+        "teacher": "Teacher",
+        "teacherNone": "No teacher",
+        "notes": "Notes",
+        "amount": "Amount",
+        "currency": "Currency",
+        "lbpPerUsd": "LBP per USD",
+        "save": "Save expense",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "createSuccess": "Expense saved.",
+        "updateSuccess": "Expense updated.",
+        "voidSuccess": "Expense voided.",
+        "saveError": "Couldn't save the expense. Try again.",
+        "voidError": "Couldn't void the expense. Try again."
+      },
+      "categories": {
+        "TEACHER_PAY": "Teacher pay",
+        "RENT": "Rent",
+        "UTILITIES": "Utilities",
+        "EQUIPMENT": "Equipment",
+        "MARKETING": "Marketing",
+        "OTHER": "Other"
+      },
+      "currencies": {
+        "USD": "USD",
+        "LBP": "LBP"
+      }
+    },
+    "calendar": {
+      "eyebrow": "Schedule",
+      "title": "Calendar",
+      "description": "View lessons by day or week. Slot assignment will be available with enrollments.",
+      "today": "Today",
+      "day": "Day",
+      "week": "Week",
+      "previous": "Previous",
+      "next": "Next",
+      "teacher": "Teacher",
+      "allTeachers": "All teachers",
+      "openHours": "Open hours",
+      "noSlots": "No sessions scheduled yet.",
+      "closed": "Closed"
     }
   }
 }

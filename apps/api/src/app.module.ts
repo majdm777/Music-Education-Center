@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { ExchangeRatesModule } from './exchange-rates/exchange-rates.module';
+import { ExpensesModule } from './expenses/expenses.module';
+import { SettingsModule } from './settings/settings.module';
 import { GradesModule } from './grades/grades.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -25,6 +28,9 @@ import { TeachersModule } from './teachers/teachers.module';
     SubjectsModule,
     TeachersModule,
     GradesModule,
+    ExchangeRatesModule,
+    ExpensesModule,
+    SettingsModule,
   ],
   providers: [
     {
